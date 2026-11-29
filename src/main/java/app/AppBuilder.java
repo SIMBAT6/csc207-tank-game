@@ -12,6 +12,9 @@ import interface_adapter.control_tank.ControlTankController;
 import interface_adapter.control_tank.ControlTankPresenter;
 import interface_adapter.control_tank.ControlTankViewModel;
 import interface_adapter.control_tank.KeyBindings;
+import interface_adapter.end_round.EndRoundController;
+import interface_adapter.end_round.EndRoundPresenter;
+import interface_adapter.end_round.EndRoundViewModel;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
@@ -20,6 +23,7 @@ import interface_adapter.view_leaderboard.ViewLeaderboardController;
 import interface_adapter.view_leaderboard.ViewLeaderboardPresenter;
 import use_case.collect_power_up.CollectPowerUpInteractor;
 import use_case.control_tank.ControlTankInteractor;
+import use_case.end_round.EndRoundInteractor;
 import use_case.login.LoginInteractor;
 import use_case.session.CurrentPlayerDataAccessInterface;
 import use_case.view_leaderboard.ViewLeaderboardInteractor;
@@ -30,6 +34,7 @@ import view.LeaderboardView;
 import view.LoginView;
 import view.MainMenuView;
 import view.PowerUpPainter;
+import view.RoundResultOverlay;
 import view.ViewManager;
 import entity.Match;
 import interface_adapter.start_match.StartMatchController;
@@ -40,9 +45,11 @@ import data_access.InMemoryMatchDataAccessObject;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.SwingWorker;
 import java.awt.CardLayout;
 import java.nio.file.Path;
 import java.util.Random;
+import java.util.concurrent.ExecutionException;
 import java.util.function.IntConsumer;
 
 /**
@@ -80,6 +87,12 @@ public class AppBuilder {
      * End Round (UC5) sets it to {@code endRoundController::execute}.
      */
     private IntConsumer roundOverAction = winner -> { };
+
+    /**
+     * Runs after the round result has been shown for a moment, unless the match is over.
+     * TODO (UC2 lead): set it to start the next round (respawn tanks, clear bullets and power-ups, reset roundOver).
+     */
+    private Runnable nextRoundAction = () -> { };
 
     private MainMenuView mainMenuView;
     private GameView gameView;
@@ -172,11 +185,49 @@ public class AppBuilder {
         return this;
     }
 
-    // TODO (UC5 lead, after UC2 and UC3 merge): addEndRoundUseCase() — build EndRoundInteractor with the
-    //  match data access object and playerStatsDataAccessObject, EndRoundPresenter + EndRoundViewModel,
-    //  a RoundResultOverlay registered on the game screen with
-    //  gameView.addPainter(GameLayer.OVERLAY, g -> roundResultOverlay.paint(g, GameView.WIDTH, GameView.HEIGHT)),
-    //  and set roundOverAction = endRoundController::execute so it runs when Control Tank reports the end of a round.
+    /**
+     * End Round (UC5): when Control Tank reports the end of a round, score it, save the results through the
+     * account API on a background thread, and show the score bar and round banner on the OVERLAY layer.
+     * Call after addGameView() and addControlTankUseCase().
+     */
+    public AppBuilder addEndRoundUseCase() {
+        final EndRoundViewModel viewModel = new EndRoundViewModel();
+        final EndRoundController controller = new EndRoundController(new EndRoundInteractor(
+                matchDataAccessObject, playerStatsDataAccessObject, new EndRoundPresenter(viewModel)));
+        final RoundResultOverlay overlay = new RoundResultOverlay(viewModel);
+        overlay.setNextRoundAction(() -> nextRoundAction.run());
+        gameView.addPainter(GameLayer.OVERLAY, g -> overlay.paint(g, GameView.WIDTH, GameView.HEIGHT));
+
+        // A new match starts from 0 : 0 with no banner.
+        final Match[] shownMatch = {null};
+        gameView.addTickAction(() -> {
+            final Match current = matchDataAccessObject.getCurrentMatch();
+            if (current != shownMatch[0]) {
+                shownMatch[0] = current;
+                overlay.reset();
+            }
+        });
+
+        roundOverAction = winner -> new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                controller.execute(winner);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                }
+                catch (InterruptedException | ExecutionException ex) {
+                    System.err.println("End Round failed: " + ex.getCause());
+                    ex.printStackTrace();
+                }
+            }
+        }.execute();
+        return this;
+    }
 
     public JFrame build() {
         wireLogin();

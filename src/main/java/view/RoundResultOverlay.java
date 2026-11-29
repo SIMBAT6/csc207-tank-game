@@ -3,6 +3,7 @@ package view;
 import interface_adapter.end_round.EndRoundState;
 import interface_adapter.end_round.EndRoundViewModel;
 
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Font;
@@ -42,11 +43,21 @@ public class RoundResultOverlay implements PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        final EndRoundState state = viewModel.getState();
-        showBanner = state.getBanner() != null;
-        if (showBanner && !state.isMatchOver()) {
-            nextRoundTimer.restart();
-        }
+        // End Round runs on a background thread (it calls the account API); Swing work goes to the event thread.
+        SwingUtilities.invokeLater(() -> {
+            final EndRoundState state = viewModel.getState();
+            showBanner = state.getBanner() != null;
+            if (showBanner && !state.isMatchOver()) {
+                nextRoundTimer.restart();
+            }
+        });
+    }
+
+    /** Clears the score and banner for a new match. */
+    public void reset() {
+        nextRoundTimer.stop();
+        showBanner = false;
+        viewModel.setState(new EndRoundState());
     }
 
     /** Draws the score bar and, after a round, the banner. */
