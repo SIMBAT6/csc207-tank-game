@@ -22,7 +22,7 @@ public class Match {
     private final Player player2;
     private Tank tank1;
     private Tank tank2;
-    private Maze maze;
+    private final Maze maze;
     private final List<Bullet> bullets = new ArrayList<>();
     private final List<PowerUp> powerUps = new ArrayList<>();
     private int score1;
@@ -79,7 +79,21 @@ public class Match {
         return roundOver;
     }
 
+    public boolean startRound() {
+        if (!roundOver || isMatchOver()) {
+            return false;
+        }
+
+        tank1 = tank1.respawn();
+        tank2 = tank2.respawn();
+        bullets.clear();
+        powerUps.clear();
+        roundOver = false;
+        return true;
+    }
+
     public int getWinsToWin() {
+
         return winsToWin;
     }
 

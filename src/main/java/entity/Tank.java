@@ -19,6 +19,9 @@ public class Tank {
     public static final double BARREL_LENGTH_RATIO = 1.7;
 
     private final int id;
+    private final double spawnX;
+    private final double spawnY;
+    private final double spawnAngle;
     private double x;
     private double y;
     private double angle;
@@ -30,9 +33,15 @@ public class Tank {
 
     public Tank(int id, double x, double y, double angle) {
         this.id = id;
+        this.spawnX = x;
+        this.spawnY = y;
+        this.spawnAngle = angle;
         this.x = x;
         this.y = y;
         this.angle = angle;
+    }
+    Tank respawn() {
+        return new Tank(id, spawnX, spawnY, spawnAngle);
     }
 
     /**
