@@ -27,7 +27,8 @@ public class Match {
     private final List<PowerUp> powerUps = new ArrayList<>();
     private int score1;
     private int score2;
-    private boolean roundOver;
+    /** Volatile: End Round (UC5) sets it on a background thread while the game loop reads it. */
+    private volatile boolean roundOver;
     private int winsToWin = 1;
 
     public Match(Player player1, Player player2, Maze maze, Tank tank1, Tank tank2) {

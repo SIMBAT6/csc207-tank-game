@@ -61,24 +61,34 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
 
     @Override
     public void recordResult(String username, boolean won) throws DataAccessException {
-        final JSONObject players = loadPlayers();
-        final JSONObject record = players.optJSONObject(username);
-        final JSONObject updated = new JSONObject();
-        updated.put(WINS, (record == null ? 0 : record.optInt(WINS)) + (won ? 1 : 0));
-        updated.put(LOSSES, (record == null ? 0 : record.optInt(LOSSES)) + (won ? 0 : 1));
-        players.put(username, updated);
-        savePlayers(players);
+        try {
+            final JSONObject players = loadPlayers();
+            final JSONObject record = players.optJSONObject(username);
+            final JSONObject updated = new JSONObject();
+            updated.put(WINS, (record == null ? 0 : record.optInt(WINS)) + (won ? 1 : 0));
+            updated.put(LOSSES, (record == null ? 0 : record.optInt(LOSSES)) + (won ? 0 : 1));
+            players.put(username, updated);
+            savePlayers(players);
+        }
+        catch (JSONException ex) {
+            throw new DataAccessException("unexpected reply from the account server", ex);
+        }
     }
 
     @Override
     public List<Player> getAllPlayers() throws DataAccessException {
-        final JSONObject players = loadPlayers();
-        final List<Player> result = new ArrayList<>();
-        for (String username : players.keySet()) {
-            final JSONObject record = players.getJSONObject(username);
-            result.add(new Player(username, false, record.optInt(WINS), record.optInt(LOSSES)));
+        try {
+            final JSONObject players = loadPlayers();
+            final List<Player> result = new ArrayList<>();
+            for (String username : players.keySet()) {
+                final JSONObject record = players.getJSONObject(username);
+                result.add(new Player(username, false, record.optInt(WINS), record.optInt(LOSSES)));
+            }
+            return result;
         }
-        return result;
+        catch (JSONException ex) {
+            throw new DataAccessException("unexpected reply from the account server", ex);
+        }
     }
 
     /** Reads the "players" object from the leaderboard account, creating the account if needed. */

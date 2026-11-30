@@ -11,6 +11,7 @@ public class Main {
                     .addGameView()
                     .addControlTankUseCase()
                     .addCollectPowerUpUseCase()
+                    .addEndRoundUseCase()
                     .addLeaderboardView()
                     .addViewLeaderboardUseCase()
                     .build();
