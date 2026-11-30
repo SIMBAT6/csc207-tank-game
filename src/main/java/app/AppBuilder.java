@@ -88,11 +88,7 @@ public class AppBuilder {
      */
     private IntConsumer roundOverAction = winner -> { };
 
-    /**
-     * Runs after the round result has been shown for a moment, unless the match is over.
-     * TODO (UC2 lead): set it to start the next round (respawn tanks, clear bullets and power-ups, reset roundOver).
-     */
-    private Runnable nextRoundAction = () -> { };
+
 
     private MainMenuView mainMenuView;
     private GameView gameView;
@@ -195,7 +191,7 @@ public class AppBuilder {
         final EndRoundController controller = new EndRoundController(new EndRoundInteractor(
                 matchDataAccessObject, playerStatsDataAccessObject, new EndRoundPresenter(viewModel)));
         final RoundResultOverlay overlay = new RoundResultOverlay(viewModel);
-        overlay.setNextRoundAction(() -> nextRoundAction.run());
+        overlay.setNextRoundAction(this::startNextRound);
         gameView.addPainter(GameLayer.OVERLAY, g -> overlay.paint(g, GameView.WIDTH, GameView.HEIGHT));
 
         // A new match starts from 0 : 0 with no banner.
@@ -268,6 +264,13 @@ public class AppBuilder {
                 painter.paint(graphics, match.getMaze());
             }
         });
+    }
+
+    private void startNextRound() {
+        final Match match = matchDataAccessObject.getCurrentMatch();
+        if (match != null && match.startRound()) {
+            matchDataAccessObject.setCurrentMatch(match);
+        }
     }
 
     private void switchTo(String viewName) {
