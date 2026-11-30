@@ -175,4 +175,66 @@ class CollectPowerUpInteractorTest {
         assertFalse(lastOutput.getAimPaths().get(0).isEmpty(), "player 1 has an aim line");
         assertTrue(lastOutput.getAimPaths().get(1).isEmpty(), "player 2 has none");
     }
+
+    @Test
+    void roundEndTakesEveryPowerUpAwayAndClearsTheHud() {
+        ShotgunPowerUp shotgun = new ShotgunPowerUp(30, 30);
+        match.getPowerUps().add(shotgun);
+        tick(1);
+        ShrinkPowerUp shrink = new ShrinkPowerUp(0, 0);
+        shrink.applyTo(tank2);
+        gameState.setActivePowerUp(tank2, shrink);
+        match.getPowerUps().add(new ShieldPowerUp(250, 250));
+        assertSame(shotgun, tank1.getWeapon());
+
+        match.endRound(Match.PLAYER_1);
+        tick(2);
+
+        assertInstanceOf(StandardWeapon.class, tank1.getWeapon(), "back to the normal weapon");
+        assertEquals(Tank.DEFAULT_RADIUS, tank2.getRadius(), "back to normal size");
+        assertNull(gameState.getActivePowerUp(tank1));
+        assertNull(gameState.getActivePowerUp(tank2));
+        assertTrue(match.getPowerUps().isEmpty(), "map power-ups are removed");
+        assertEquals(List.of("", ""), lastOutput.getActivePowerUps(), "HUD is empty");
+        assertTrue(lastOutput.getMapItems().isEmpty());
+        assertTrue(lastOutput.getAimPaths().get(0).isEmpty());
+    }
+
+    @Test
+    void roundEndRemovesTheShield() {
+        match.getPowerUps().add(new ShieldPowerUp(30, 30));
+        tick(1);
+        assertTrue(tank1.isShielded());
+
+        match.endRound(Match.DRAW);
+        tick(2);
+
+        assertFalse(tank1.isShielded());
+    }
+
+    @Test
+    void nothingSpawnsOrIsCollectedWhileTheRoundIsOver() {
+        match.endRound(Match.PLAYER_2);
+        tick(CollectPowerUpInteractor.SPAWN_INTERVAL);
+        assertTrue(match.getPowerUps().isEmpty());
+        assertNull(gameState.getActivePowerUp(tank1));
+    }
+
+    @Test
+    void nextRoundWithNewTanksStartsClean() {
+        match.getPowerUps().add(new CannonPowerUp(30, 30));
+        tick(1);
+        match.endRound(Match.PLAYER_1);
+        tick(2);
+
+        // Start Match (UC2) builds the next round with respawned tanks.
+        Tank fresh1 = new Tank(1, 25, 25, 0);
+        Tank fresh2 = new Tank(2, 475, 475, 0);
+        gameState.setCurrentMatch(new Match(new Player("a", false, 0, 0), new Player("b", false, 0, 0),
+                new Maze(10, 10, 50, List.of()), fresh1, fresh2));
+        tick(3);
+
+        assertInstanceOf(StandardWeapon.class, fresh1.getWeapon());
+        assertEquals(List.of("", ""), lastOutput.getActivePowerUps());
+    }
 }

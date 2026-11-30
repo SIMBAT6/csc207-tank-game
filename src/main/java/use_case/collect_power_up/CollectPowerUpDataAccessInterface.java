@@ -21,4 +21,7 @@ public interface CollectPowerUpDataAccessInterface {
      * @param powerUp the power-up it now holds, or null to clear it
      */
     void setActivePowerUp(Tank tank, PowerUp powerUp);
+
+    /** Forgets every held power-up, e.g. when a round ends. */
+    void clearActivePowerUps();
 }
