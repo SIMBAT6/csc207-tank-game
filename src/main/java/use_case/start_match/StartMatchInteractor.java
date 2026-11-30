@@ -12,6 +12,7 @@ import java.util.List;
 
 public final class StartMatchInteractor implements StartMatchInputBoundary {
     private static final int CELL_SIZE = 46;
+    private static final int WALL_THICKNESS = 6;
 
     private final CurrentPlayerDataAccessInterface currentPlayers;
     private final StartMatchOutputBoundary presenter;
@@ -58,7 +59,7 @@ public final class StartMatchInteractor implements StartMatchInputBoundary {
                 int y = row * CELL_SIZE;
 
                 if (cell == '#') {
-                    walls.add(new Wall(x, y, CELL_SIZE, CELL_SIZE));
+                    addWallSegments(layout, walls, row, column);
                 } else if (cell == '1') {
                     tank1 = new Tank(Match.PLAYER_1,
                             x + CELL_SIZE / 2.0, y + CELL_SIZE / 2.0, 0);
@@ -74,6 +75,26 @@ public final class StartMatchInteractor implements StartMatchInputBoundary {
                 playerForSide(Match.PLAYER_2), maze, tank1, tank2);
         match.setWinsToWin(format.getWinsToWin());
         return match;
+    }
+    private static void addWallSegments(List<String> layout, List<Wall> walls,
+                                        int row, int column) {
+        String cells = layout.get(row);
+        boolean horizontal = (column > 0 && cells.charAt(column - 1) == '#')
+                || (column + 1 < cells.length() && cells.charAt(column + 1) == '#');
+        boolean vertical = (row > 0 && layout.get(row - 1).charAt(column) == '#')
+                || (row + 1 < layout.size() && layout.get(row + 1).charAt(column) == '#');
+
+        int x = column * CELL_SIZE;
+        int y = row * CELL_SIZE;
+        int offset = (CELL_SIZE - WALL_THICKNESS) / 2;
+
+        // Adjacent segments meet at cell edges. Isolated walls are horizontal.
+        if (horizontal || !vertical) {
+            walls.add(new Wall(x, y + offset, CELL_SIZE, WALL_THICKNESS));
+        }
+        if (vertical) {
+            walls.add(new Wall(x + offset, y, WALL_THICKNESS, CELL_SIZE));
+        }
     }
 
     private Player playerForSide(int side) {
