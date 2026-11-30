@@ -27,6 +27,9 @@ shield), creating the match and starting rounds (UC2), scores (UC5).
    `CollectPowerUpController.execute(gameView.getTickCount())`.
 2. `CollectPowerUpInteractor` gets the current `Match` from `CollectPowerUpDataAccessInterface`
    (does nothing before a match starts) and, for both tanks:
+   0. **Round over:** while `match.isRoundOver()`, `removeFrom` every held power-up (normal weapon, no shield,
+      normal size), `clearActivePowerUps()` and clear `match.getPowerUps()`, then skip the steps below. So the
+      HUD and map are empty during the round-result banner and every round starts with plain tanks.
    1. **Expire:** `held.tick()`; if `held.isExpired(tank)` (time up, ammo used, or shield used up),
       `held.removeFrom(tank, maze)` puts back the `StandardWeapon` / removes the shield / regrows the tank.
       If that returns `false` (a shrunk tank next to a wall), the power-up stays held and is retried next tick. *(alt flow 2)*
@@ -62,7 +65,7 @@ shield), creating the match and starting rounds (UC2), scores (UC5).
 
 | Who | What |
 |---|---|
-| UC2 (Start Match) | When a match starts, call `powerUpDataAccessObject.setCurrentMatch(match)` in `AppBuilder` — or let `InMemoryMatchDataAccessObject` implement `CollectPowerUpDataAccessInterface` once it exists. Clear `match.getPowerUps()` when a new round starts. |
+| UC2 (Start Match) | When a match starts, call `matchDataAccessObject.setCurrentMatch(match)`. Nothing extra is needed between rounds: UC4 clears all power-ups itself as soon as `roundOver` is set. |
 | UC3 (Control Tank) | Keep calling `tank.fire()`, `tank.takeHit()`, and each tick move every bullet `getStepsPerTick()` times (re-read it each step and stop when `isExpired()`), then `age()`; draw bullets with `getPath()` so lasers show as lines. `addControlTankUseCase()` must come before `addCollectPowerUpUseCase()` in `Main`. |
 | UC5 (scores) | Power-up status is drawn at the top-left / top-right corners; keep scores clear of those spots. |
 
@@ -73,5 +76,6 @@ shield), creating the match and starting rounds (UC2), scores (UC5).
   maze in one tick, records its bounce, stays visible then expires, stops on a hit tank; aim line matches the real shot.
 - `use_case/collect_power_up/CollectPowerUpInteractorTest` (11) — spawn tick, no spawn on other ticks, full map,
   no spawn next to a tank, collect, replace, used-up power-up gives the standard weapon back, no match yet,
-  shrink regrows / waits next to a wall, laser aim line in the output.
+  shrink regrows / waits next to a wall, laser aim line in the output, round end takes every power-up away
+  (weapon, shield, size, map, HUD), nothing spawns while the round is over, next round starts clean.
 - `interface_adapter/collect_power_up/CollectPowerUpPresenterTest` (2) — icons, HUD labels, aim lines, view notified.

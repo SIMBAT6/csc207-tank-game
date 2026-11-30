@@ -19,6 +19,8 @@ import entity.Tank;
  *   <li>give a power-up to any tank that drives over it (replacing the one it held),</li>
  *   <li>send the new state to the presenter, including the laser aim line.</li>
  * </ol>
+ * When the round ends, every power-up is taken away at once (see {@link #resetForNewRound}),
+ * so each round starts with plain tanks, an empty map and an empty HUD.
  */
 public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
     /** Spawn attempt every 5 seconds at 60 ticks per second. */
@@ -54,15 +56,34 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
         }
         final List<Tank> tanks = List.of(match.getTank1(), match.getTank2());
 
-        updateActivePowerUps(tanks, match.getMaze());
-        int collectedBy = -1;
-        if (!match.isRoundOver()) {
-            if (inputData.getTick() > 0 && inputData.getTick() % SPAWN_INTERVAL == 0) {
-                trySpawnPowerUp(match, tanks);
-            }
-            collectedBy = checkCollection(match, tanks);
+        if (match.isRoundOver()) {
+            resetForNewRound(match, tanks);
+            presenter.prepareSuccessView(buildOutputData(match, tanks, -1));
+            return;
         }
+        updateActivePowerUps(tanks, match.getMaze());
+        if (inputData.getTick() > 0 && inputData.getTick() % SPAWN_INTERVAL == 0) {
+            trySpawnPowerUp(match, tanks);
+        }
+        final int collectedBy = checkCollection(match, tanks);
         presenter.prepareSuccessView(buildOutputData(match, tanks, collectedBy));
+    }
+
+    /**
+     * Round over: take every power-up's effect off the tanks (normal weapon, no shield, normal size
+     * where there is room), forget all held power-ups and remove the ones lying on the map.
+     * Runs every tick while the round-result banner is shown, so nothing carries into the next
+     * round, whether Start Match makes new tanks or reuses these ones.
+     */
+    private void resetForNewRound(Match match, List<Tank> tanks) {
+        for (Tank tank : tanks) {
+            final PowerUp held = gameState.getActivePowerUp(tank);
+            if (held != null) {
+                held.removeFrom(tank, match.getMaze());
+            }
+        }
+        gameState.clearActivePowerUps();
+        match.getPowerUps().clear();
     }
 
     /**

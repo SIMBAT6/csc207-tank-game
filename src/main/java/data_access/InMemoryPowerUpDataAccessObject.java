@@ -23,6 +23,11 @@ public class InMemoryPowerUpDataAccessObject implements CollectPowerUpDataAccess
 
     public void setCurrentMatch(Match match) {
         this.currentMatch = match;
+        clearActivePowerUps();
+    }
+
+    @Override
+    public void clearActivePowerUps() {
         activePowerUps.clear();
     }
 
