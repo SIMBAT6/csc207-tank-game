@@ -14,6 +14,7 @@ public class Main {
                     .addEndRoundUseCase()
                     .addLeaderboardView()
                     .addViewLeaderboardUseCase()
+                    .addCustomizeGameUseCase()
                     .build();
             application.pack();
             application.setLocationRelativeTo(null);

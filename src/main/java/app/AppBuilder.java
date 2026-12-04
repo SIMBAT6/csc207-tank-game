@@ -2,6 +2,7 @@ package app;
 
 import data_access.DBPlayerStatsDataAccessObject;
 import data_access.FileUserDataAccessObject;
+import data_access.InMemoryGameSettingsDataAccessObject;
 import data_access.InMemoryCurrentPlayerDataAccessObject;
 import entity.PowerUpFactory;
 import interface_adapter.ViewManagerModel;
@@ -12,6 +13,9 @@ import interface_adapter.control_tank.ControlTankController;
 import interface_adapter.control_tank.ControlTankPresenter;
 import interface_adapter.control_tank.ControlTankViewModel;
 import interface_adapter.control_tank.KeyBindings;
+import interface_adapter.customize_game.CustomizeGameController;
+import interface_adapter.customize_game.CustomizeGamePresenter;
+import interface_adapter.customize_game.CustomizeGameViewModel;
 import interface_adapter.end_round.EndRoundController;
 import interface_adapter.end_round.EndRoundPresenter;
 import interface_adapter.end_round.EndRoundViewModel;
@@ -23,11 +27,13 @@ import interface_adapter.view_leaderboard.ViewLeaderboardController;
 import interface_adapter.view_leaderboard.ViewLeaderboardPresenter;
 import use_case.collect_power_up.CollectPowerUpInteractor;
 import use_case.control_tank.ControlTankInteractor;
+import use_case.customize_game.CustomizeGameInteractor;
 import use_case.end_round.EndRoundInteractor;
 import use_case.login.LoginInteractor;
 import use_case.session.CurrentPlayerDataAccessInterface;
 import use_case.view_leaderboard.ViewLeaderboardInteractor;
 import view.ControlTankPainter;
+import view.CustomGameView;
 import view.GameLayer;
 import view.GameView;
 import view.LeaderboardView;
@@ -47,6 +53,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingWorker;
 import java.awt.CardLayout;
+import java.awt.Color;
 import java.nio.file.Path;
 import java.util.Random;
 import java.util.concurrent.ExecutionException;
@@ -81,6 +88,9 @@ public class AppBuilder {
     /** The one current match, shared by Start Match (UC2), Collect Power-Up (UC4) and End Round (UC5). */
     private final InMemoryMatchDataAccessObject matchDataAccessObject =
             new InMemoryMatchDataAccessObject();
+    /** The custom rules, changed on the Custom screen and read by Start Match (UC2). */
+    private final InMemoryGameSettingsDataAccessObject gameSettingsDataAccessObject =
+            new InMemoryGameSettingsDataAccessObject();
 
     /**
      * Runs once when a round ends, with {@code Match.PLAYER_1}, {@code PLAYER_2} or {@code DRAW}.
@@ -144,6 +154,21 @@ public class AppBuilder {
         mainMenuView.setLeaderboardAction(() -> {
             switchTo(LeaderboardView.VIEW_NAME);
             leaderboardView.load();
+        });
+        return this;
+    }
+
+    /** Customize Game: the Custom button on the main menu opens the custom rules. Call after addMainMenuView(). */
+    public AppBuilder addCustomizeGameUseCase() {
+        final CustomizeGameViewModel viewModel = new CustomizeGameViewModel();
+        final CustomizeGameController controller = new CustomizeGameController(new CustomizeGameInteractor(
+                gameSettingsDataAccessObject, new CustomizeGamePresenter(viewModel)));
+        final CustomGameView view = new CustomGameView(viewModel, controller);
+        cardPanel.add(view, CustomGameView.VIEW_NAME);
+        view.setBackAction(() -> switchTo(MainMenuView.VIEW_NAME));
+        mainMenuView.setCustomAction(() -> {
+            controller.loadSettings();
+            switchTo(CustomGameView.VIEW_NAME);
         });
         return this;
     }
@@ -234,8 +259,11 @@ public class AppBuilder {
             matchDataAccessObject.setCurrentMatch(null);
             switchTo(MainMenuView.VIEW_NAME);
         });
-        gameView.addPainter(GameLayer.OVERLAY,
-                g -> g.drawString("Esc: back to menu", 10, GameView.HEIGHT - 10));
+        gameView.addPainter(GameLayer.OVERLAY, g -> {
+            // Its own colour: the painters before it may leave any colour set.
+            g.setColor(Color.DARK_GRAY);
+            g.drawString("Esc: back to menu", 10, GameView.HEIGHT - 10);
+        });
 
         JFrame application = new JFrame("Ricochet Tanks");
         application.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -254,7 +282,7 @@ public class AppBuilder {
         }, mainMenuView::showStartError);
 
         StartMatchInteractor interactor =
-                new StartMatchInteractor(currentPlayers, presenter);
+                new StartMatchInteractor(currentPlayers, gameSettingsDataAccessObject, presenter);
         mainMenuView.setStartMatchController(new StartMatchController(interactor));
 
         MazePainter painter = new MazePainter();
