@@ -5,19 +5,28 @@ import entity.Wall;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.List;
 
+/** Draws the maze on the MAZE layer (UC2): the floor, then the walls as thin lines. */
 public final class MazePainter {
     private static final Color FLOOR = new Color(0x273650);
-    private static final Color WALL = new Color(0x7187A6);
+    private static final Color WALL = new Color(0x9FB3CF);
 
     public void paint(Graphics2D graphics, Maze maze) {
+        final List<Wall> walls = maze.getWalls();
+        // The border walls reach half a wall past the last cell, so the floor covers the walls' full extent.
+        int width = maze.getWidth();
+        int height = maze.getHeight();
+        for (Wall wall : walls) {
+            width = Math.max(width, wall.getX() + wall.getWidth());
+            height = Math.max(height, wall.getY() + wall.getHeight());
+        }
         graphics.setColor(FLOOR);
-        graphics.fillRect(0, 0, maze.getWidth(), maze.getHeight());
+        graphics.fillRect(0, 0, width, height);
 
         graphics.setColor(WALL);
-        for (Wall wall : maze.getWalls()) {
-            graphics.fillRect(wall.getX(), wall.getY(),
-                    wall.getWidth(), wall.getHeight());
+        for (Wall wall : walls) {
+            graphics.fillRect(wall.getX(), wall.getY(), wall.getWidth(), wall.getHeight());
         }
     }
 }
