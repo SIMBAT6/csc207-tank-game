@@ -79,6 +79,8 @@ round, the result is **recorded** to their account through an external API, and 
 - **Random map:** the player chooses **Random**: the system generates a new random maze (a symmetric maze with
   several routes between the players, 10×7 to 13×9 cells).
 - **Guest player:** each side that is logged in plays with its account; a side that is not logged in plays as a guest.
+- **Custom rules:** with **Random spawn positions** turned on (main menu → **Custom**), both tanks start anywhere
+  clear of walls, facing any direction, picked again every round.
 
 #### UC3: Control Tank — *Lead: TODO Member 3*
 **Main Flow:**
