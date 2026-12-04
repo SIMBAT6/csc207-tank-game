@@ -68,12 +68,16 @@ round, the result is **recorded** to their account through an external API, and 
 1. On the main menu, the player selects a map and a match format (BO1, BO3 or BO5) and clicks **Start**.
    There are 5 maps: BO1 and BO3 play maps chosen at random, and BO5 plays all five.
 2. The system generates the maze for the selected map and places both tanks at valid spawn points.
+   Maps are grids of cells with thin walls on the cell edges, written as text (`+--+`, `|`) in `PresetMaps`.
+   The five maps have different grid sizes (9×6 to 13×9), and every map looks the same after turning it
+   180°, so both players start in the same position from opposite corners.
 3. The system creates a new match with the score at 0–0 and sets the round wins needed to win the match:
    1 for BO1, 2 for BO3, 3 for BO5.
 4. The system switches to the game screen and starts the first round.
 
 **Alternative Flows:**
-- **Random map:** the player chooses **Random**: the system generates a new random maze.
+- **Random map:** the player chooses **Random**: the system generates a new random maze (a symmetric maze with
+  several routes between the players, 10×7 to 13×9 cells).
 - **Guest player:** each side that is logged in plays with its account; a side that is not logged in plays as a guest.
 
 #### UC3: Control Tank — *Lead: TODO Member 3*
