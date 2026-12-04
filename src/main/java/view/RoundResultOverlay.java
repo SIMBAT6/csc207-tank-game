@@ -65,7 +65,8 @@ public class RoundResultOverlay implements PropertyChangeListener {
         final EndRoundState state = viewModel.getState();
 
         g.setFont(g.getFont().deriveFont(Font.BOLD, 18f));
-        g.setColor(Color.DARK_GRAY);
+        // Bright white so it stands out on the dark maze floor.
+        g.setColor(Color.WHITE);
         drawCentered(g, "P1  " + state.getScore1() + " : " + state.getScore2() + "  P2", width, 24);
 
         if (!showBanner) {

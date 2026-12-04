@@ -91,7 +91,8 @@ public class PowerUpPainter {
             final String text = "P" + (i + 1) + ": " + labels.get(i);
             final int width = g.getFontMetrics().stringWidth(text);
             final int x = i == 0 ? MARGIN : GameView.WIDTH - MARGIN - width;
-            g.setColor(colourFor(labels.get(i).split(" ")[0]));
+            // Bright white so it stands out on the dark maze floor.
+            g.setColor(Color.WHITE);
             g.drawString(text, x, MARGIN + 14);
         }
     }
