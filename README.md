@@ -10,7 +10,7 @@ CSC207 Fall 2026 Final Project
 | Weibo Yu | @asxyr | UC2 – Start Match | Maps and maze generation, spawn points, the current match store (`InMemoryMatchDataAccessObject`), drawing walls (`MAZE` layer) |
 | TODO Member 3 | @SIMBAT6 | UC3 – Control Tank | Game loop and game screen framework (`GameView`, layers), tank and bullet rules, power-up hooks on `Tank`/`Bullet` |
 | Seojin Ahn | @ulsancitiboi | UC4 – Collect Power-Up | Power-up types and spawning, drawing power-ups and aim lines (`ITEMS` layer), power-up status (`OVERLAY` layer) |
-| TODO Member 5 | @Edev-cmd | UC5 – End Round & Leaderboard | Course API access (`DBPlayerStatsDataAccessObject`), scores and round result overlay, leaderboard screen |
+| Even | @Edev-cmd | UC5 – End Round & Leaderboard | Course API access (`DBPlayerStatsDataAccessObject`), scores and round result overlay, leaderboard screen |
 
 > **Workflow:** `main` is protected. All work happens on feature branches and is merged through Pull Requests
 > with at least one review. Every PR should update this README if it changes the design or progress.
@@ -118,7 +118,7 @@ Laser (beam that bounces across the maze in one tick, with a dashed aim line whi
 Design notes: [`docs/design/uc4-collect-power-up.md`](docs/design/uc4-collect-power-up.md) ·
 class diagram: [`docs/diagrams/uc4-collect-power-up-class.puml`](docs/diagrams/uc4-collect-power-up-class.puml)
 
-#### UC5: End Round & View Leaderboard — *Lead: TODO Member 5*
+#### UC5: End Round & View Leaderboard — *Lead: Even*
 **Main Flow:**
 1. A tank is destroyed during a round.
 2. The system awards a point to the surviving player and shows the updated scores.
@@ -168,7 +168,8 @@ See [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml) for the UML cla
 
 **`Maze`**
 - Variables: `rows`, `cols`, `cellSize`, `walls: List<Wall>`
-- Methods: `blocksCircle(x, y, radius)` (walls only — the maze must be enclosed by outer walls), `contains(x, y)`, `getWidth()`, `getHeight()`, `getRandomEmptyCell()`, `getSpawnPoints()`
+- Methods: `blocksCircle(x, y, radius)` (walls only — the maze must be enclosed by outer walls), `contains(x, y)`, `getWidth()`, `getHeight()`, `getWalls()`
+- Spawn points are marked `1` and `2` in the map text (`MazeLayout`, UC2); empty cells for power-ups are found by UC4.
 
 **`Wall`**
 - Variables: `x`, `y`, `width`, `height`
@@ -203,7 +204,7 @@ See [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml) for the UML cla
 | CSC207 course user/password + info API (`https://csc207-20269-vm.teach.cs.toronto.edu`, used by the `DBUserDataAccessObject` example) | [Postman docs](https://www.postman.com/cloudy-astronaut-813156/csc207-apis-2026/collection/puzltp3/5-password-protected-user) | ✅ Called (UC5: `GET /user`, `POST /user`, `PUT /modifyUserInfo`) |
 
 **How we use it:**
-- **Sign up / log in** (UC1): accounts are saved locally in `~/.ricochet-tanks/accounts.properties` with salted password hashes. Player selections are held in memory for the current run. Course API integration is planned.
+- **Sign up / log in** (UC1): accounts are saved locally in `~/.ricochet-tanks/accounts.properties` with salted password hashes. Player selections are held in memory for the current run.
 - **Save results** (UC5): the API cannot list all users, so every player's `wins` and `losses` are stored in the info
   JSON of one shared account, `ricochet-tanks-leaderboard`: `{"players": {"alice": {"wins": 3, "losses": 1}}}`.
 - **Leaderboard** (UC5): read that one account's info and rank the players by wins.

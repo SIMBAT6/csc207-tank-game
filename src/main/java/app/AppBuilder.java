@@ -252,7 +252,6 @@ public class AppBuilder {
 
     public JFrame build() {
         wireLogin();
-        // Placeholder navigation until the Start Match use case (UC2) exists.
         wireStartMatch();
         gameView.setBackAction(() -> {
             gameView.stop();
