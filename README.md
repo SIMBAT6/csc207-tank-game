@@ -6,11 +6,11 @@ CSC207 Fall 2026 Final Project
 
 | Member | GitHub | MVP Use Case Lead | Also responsible for |
 |---|---|---|---|
-| TODO Member 1 | @christy80116002-star | UC1 – Log In / Sign Up | Login screen, saved accounts, the current players for each side (`CurrentPlayerDataAccessInterface`) |
+| Jinghan Cao | @christy80116002-star | UC1 – Log In / Sign Up | Login screen, saved accounts, the current players for each side (`CurrentPlayerDataAccessInterface`) |
 | Weibo Yu | @asxyr | UC2 – Start Match | Maps and maze generation, spawn points, the current match store (`InMemoryMatchDataAccessObject`), drawing walls (`MAZE` layer) |
-| TODO Member 3 | @SIMBAT6 | UC3 – Control Tank | Game loop and game screen framework (`GameView`, layers), tank and bullet rules, power-up hooks on `Tank`/`Bullet` |
+| Simba Tao | @SIMBAT6 | UC3 – Control Tank | Game loop and game screen framework (`GameView`, layers), tank and bullet rules, power-up hooks on `Tank`/`Bullet` |
 | Seojin Ahn | @ulsancitiboi | UC4 – Collect Power-Up | Power-up types and spawning, drawing power-ups and aim lines (`ITEMS` layer), power-up status (`OVERLAY` layer) |
-| Even | @Edev-cmd | UC5 – End Round & Leaderboard | Course API access (`DBPlayerStatsDataAccessObject`), scores and round result overlay, leaderboard screen |
+| Even Ng | @Edev-cmd | UC5 – End Round & Leaderboard | Course API access (`DBPlayerStatsDataAccessObject`), scores and round result overlay, leaderboard screen |
 
 > **Workflow:** `main` is protected. All work happens on feature branches and is merged through Pull Requests
 > with at least one review. Every PR should update this README if it changes the design or progress.
@@ -82,7 +82,7 @@ round, the result is **recorded** to their account through an external API, and 
 - **Custom rules:** with **Random spawn positions** turned on (main menu → **Custom**), both tanks start anywhere
   clear of walls, facing any direction, picked again every round.
 
-#### UC3: Control Tank — *Lead: TODO Member 3*
+#### UC3: Control Tank — *Lead: Simba Tao*
 **Main Flow:**
 1. During a round, a player holds a movement key (Player 1: `W A S D`, Player 2: arrow keys).
 2. On every game tick, the system moves/rotates that tank, sliding it along walls instead of through them.

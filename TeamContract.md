@@ -1,14 +1,5 @@
 # Team Contract
 
-**Your team is free to revise this contract as your team wishes; we have scaffolded it with a recommended structure similar to the provided sample on Quercus.**
-
-After you reflect on past teamwork experiences and brainstorm a list of actions required for a positive teamwork experience, answer these questions. 
-
-Once you have all agreed on the contents of the team contract, make a PR to merge your team contract into the main branch of your team's repo on GitHub.
-
-**Please remember to remove any of the initial instruction text when your team finalizes your team contract; it should resemble the provided sample once complete, but with details specific to the expectations and norms agreed to by your entire team.**
-
----
 ## Purpose of this Contract
 
 This contract sets out shared expectations and commitments for how our team will collaborate during the course. It is designed to promote accountability, professionalism, and mutual support as we complete individual preparation, readiness assurance tests, in-class activities, and our course project.
@@ -18,39 +9,62 @@ This contract sets out shared expectations and commitments for how our team will
 
 ### Communication
 
-* Which platform will you use for communication outside of class, when required for work on your course project? (Examples: Text message, Discord, WeChat, etc.)
-
-* Each teammate agrees to respond to messages in at most how long? 1 day? 2 days? Some other amount of time? 
-
-* What things should a teammate notify you about? (Examples: if they think they won't be able to meet a deadline, if they have to miss lecture, etc.)
-
-* Respectful and inclusive behaviour are necessary for smooth and productive communication. What are some respectful and inclusive behaviours you expect when communicating with each other during lectures, labs, or outside of class? (Examples: Actively listening to each team members ideas, giving everyone a chance to meaningfully contribute, etc.)
+* **Platform:** we use **TODO (e.g. Discord / WeChat)** for day-to-day messages, and GitHub (pull requests, reviews and
+  comments) for anything about the code.
+* **Response time:** each teammate replies to messages within **TODO (e.g. 1 day)**, and to a review request on their
+  pull request within 2 days.
+* **What to tell the team about:**
+  - if you think you will miss a deadline, or can't finish your part of the project, as early as possible;
+  - if you will miss a lecture, lab or team meeting;
+  - before changing code that another member leads (another use case, or the shared game screen framework).
+* **Respectful and inclusive behaviour:**
+  - listen to each other's ideas and give everyone a chance to contribute;
+  - keep code review comments about the code, not the person, and explain the reason for a requested change;
+  - write messages, commits and pull requests in English so everyone can follow them.
 
 ---
 
-### [Other Categories of norms and expectations go here]
+### Working on the Project
 
-* Based on your previous teamwork experiences, what other behaviours do you agree upon as a team?
-    - some examples of possible additional team norms and expectations are included in the sample team contract in case your team needs some help getting ideas for what else you want to include.
+* **Use case leads:** each member leads one MVP use case and is the main reviewer for changes to it:
+  - UC1 Log In / Sign Up: **TODO Member 1**
+  - UC2 Start Match: Weibo Yu
+  - UC3 Control Tank: Simba Tao
+  - UC4 Collect Power-Up: Seojin Ahn
+  - UC5 End Round & View Leaderboard: Even
+* **Branches and pull requests:** `main` is protected. All work happens on feature branches and is merged through a
+  pull request with at least one approving review from another member.
+* **Quality:** a pull request keeps all tests passing, adds tests for new behaviour, follows Clean Architecture and
+  SOLID, and updates the README when it changes the design or progress.
+* **Help:** if you are stuck for more than a day, ask the team; if the team can't solve it, ask a TA together.
 
 ---
 
 ## Decision Making
 
-* How will decisions about your team project be made? (Examples: By majority vote, by unanimous vote, etc.)
+* Decisions inside one use case are made by its lead, after listening to anyone affected.
+* Decisions that affect the whole project (the game design, shared code, the API, deadlines) are made by majority
+  vote of all five members; we try to reach agreement first. **TODO: confirm as a team.**
 
 ---
 ## Conflict resolution
 
-* How will your team resolve conflicts? (Example: by listening to each other's side of the issue and attempting to reach a compromise. By consulting a TA or instructor as a team, if a resolution has not yet been reached.)
+* We first talk it through: each side explains their view, and we look for a compromise.
+* If that fails, the team votes as in Decision Making.
+* If the conflict is still not resolved, or a member keeps not doing their share, we meet a TA or the instructor as a
+  team.
 
 ---
 
 ## Accountability
 
-* Reliability and accountability are also important aspects of teamwork. What are the responsibilities of each team member? (Example: completing their share of the work in a timely manner, seeking assistance from teammates/TAs/instructors when required, etc.)
+Each team member is responsible for:
 
----
+* completing their share of the work (their use case, its tests and its documentation) on time;
+* reviewing teammates' pull requests within the agreed response time;
+* keeping the team informed about their progress and any problems;
+* seeking help from teammates, TAs or instructors when needed;
+* attending team meetings, or letting the team know in advance when they can't.
 
 ---
 
@@ -61,5 +75,3 @@ Team Member Signatures:
 Seojin Ahn
 Jinghan Cao
 Simba Tao
-Weibo Yu
-Even Ng
