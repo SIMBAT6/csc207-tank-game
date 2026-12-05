@@ -31,6 +31,10 @@ public final class LoginInteractor implements LoginInputBoundary {
                 presenter.prepareFailure("Incorrect username or password.");
                 return;
             }
+            if (isPlayingOnOtherSide(input.getUsername(), input.getSide())) {
+                presenter.prepareFailure("That account is already playing on the other side.");
+                return;
+            }
             selectPlayer(input.getSide(), new Player(input.getUsername(), false, 0, 0));
         } catch (IOException error) {
             presenter.prepareFailure("Could not read saved accounts. You can continue as a guest.");
@@ -64,6 +68,16 @@ public final class LoginInteractor implements LoginInputBoundary {
             return false;
         }
         return true;
+    }
+
+    /**
+     * One account can't play both sides: every round would then give it a win and a loss at once.
+     */
+    private boolean isPlayingOnOtherSide(String username, int side) {
+        final int otherSide = side == 1 ? 2 : 1;
+        return currentPlayers.findBySide(otherSide)
+                .filter(player -> !player.isGuest() && player.getUsername().equals(username))
+                .isPresent();
     }
 
     private void selectPlayer(int side, Player player) {
