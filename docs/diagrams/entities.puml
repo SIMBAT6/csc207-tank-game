@@ -67,8 +67,10 @@ class Maze {
   + contains(x: double, y: double): boolean
   + getWidth(): int
   + getHeight(): int
-  + getRandomEmptyCell(): Point
-  + getSpawnPoints(): List<Point>
+  + getRows(): int
+  + getCols(): int
+  + getCellSize(): int
+  + getWalls(): List<Wall>
 }
 
 class Wall {
