@@ -45,20 +45,29 @@ class ControlTankPresenterTest {
     }
 
     @Test
-    void roundOverIsAnnouncedOnceWhileTheInteractorKeepsReportingIt() {
+    void theEndOfARoundIsAnnounced() {
         presenter.prepareTickView(output(true, Match.NO_WINNER));
-        presenter.prepareRoundOverView(output(false, Match.PLAYER_1));
         presenter.prepareRoundOverView(output(false, Match.PLAYER_1));
 
         assertTrue(viewModel.getState().isRoundOver());
         assertEquals(Match.PLAYER_1, viewModel.getState().getWinner());
-        assertEquals(List.of("state", "state", ControlTankViewModel.ROUND_OVER, "state"), events);
+        assertEquals(List.of("state", "state", ControlTankViewModel.ROUND_OVER), events);
     }
 
     @Test
-    void theNextRoundCanBeAnnouncedAgain() {
+    void framesAfterTheEndKeepTheWinnerWithoutAnnouncingAgain() {
         presenter.prepareRoundOverView(output(false, Match.PLAYER_1));
-        presenter.prepareTickView(output(true, Match.NO_WINNER));
+        presenter.prepareTickView(output(false, Match.PLAYER_1));
+
+        assertTrue(viewModel.getState().isRoundOver());
+        assertEquals(Match.PLAYER_1, viewModel.getState().getWinner());
+        assertEquals(1, events.stream().filter(ControlTankViewModel.ROUND_OVER::equals).count());
+    }
+
+    @Test
+    void everyRoundIsAnnouncedEvenWithNoFrameInBetween() {
+        // A kill on the first tick of a new round: no plain frame comes between the two ends.
+        presenter.prepareRoundOverView(output(false, Match.PLAYER_1));
         presenter.prepareRoundOverView(output(false, Match.DRAW));
 
         assertEquals(2, events.stream().filter(ControlTankViewModel.ROUND_OVER::equals).count());

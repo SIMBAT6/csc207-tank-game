@@ -10,7 +10,6 @@ public class EndRoundOutputData {
     private final int score2;
     private final int matchWinner;
     private final String matchWinnerName;
-    private final boolean resultsSaved;
 
     /**
      * @param roundWinner     {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW}
@@ -19,17 +18,15 @@ public class EndRoundOutputData {
      * @param score2          player 2's round wins so far
      * @param matchWinner     {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.NO_WINNER}
      * @param matchWinnerName the match winner's username, or null while the match goes on
-     * @param resultsSaved    false if a logged-in player's result could not be saved
      */
     public EndRoundOutputData(int roundWinner, String roundWinnerName, int score1, int score2,
-                              int matchWinner, String matchWinnerName, boolean resultsSaved) {
+                              int matchWinner, String matchWinnerName) {
         this.roundWinner = roundWinner;
         this.roundWinnerName = roundWinnerName;
         this.score1 = score1;
         this.score2 = score2;
         this.matchWinner = matchWinner;
         this.matchWinnerName = matchWinnerName;
-        this.resultsSaved = resultsSaved;
     }
 
     public int getRoundWinner() {
@@ -54,9 +51,5 @@ public class EndRoundOutputData {
 
     public String getMatchWinnerName() {
         return matchWinnerName;
-    }
-
-    public boolean isResultsSaved() {
-        return resultsSaved;
     }
 }

@@ -5,9 +5,15 @@ package use_case.control_tank;
  */
 public interface ControlTankOutputBoundary {
 
-    /** The round is still going. */
+    /**
+     * A frame. After the round has ended, until End Round (UC5) scores it, frames still come here with
+     * {@code outputData.getWinner()} set.
+     */
     void prepareTickView(ControlTankOutputData outputData);
 
-    /** Fewer than two tanks are alive: the round is over and {@code outputData.getWinner()} says who won. */
+    /**
+     * Called once, on the tick that leaves fewer than two tanks alive: the round is over and
+     * {@code outputData.getWinner()} says who won.
+     */
     void prepareRoundOverView(ControlTankOutputData outputData);
 }

@@ -10,4 +10,7 @@ public interface EndRoundOutputBoundary {
 
     /** Someone reached the wins needed; the match is over. */
     void prepareMatchOverView(EndRoundOutputData outputData);
+
+    /** Called after the result is shown if a logged-in player's result could not be saved. */
+    void prepareResultsNotSavedView();
 }

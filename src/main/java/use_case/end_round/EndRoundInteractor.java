@@ -5,8 +5,8 @@ import entity.Player;
 import use_case.DataAccessException;
 
 /**
- * Ends a round: gives the survivor a point, saves each logged-in player's win or loss,
- * and reports whether the match is over.
+ * Ends a round: gives the survivor a point, shows the result (and whether the match is over), then saves each
+ * logged-in player's win or loss.
  */
 public class EndRoundInteractor implements EndRoundInputBoundary {
     private final EndRoundMatchDataAccessInterface matchDataAccess;
@@ -27,13 +27,6 @@ public class EndRoundInteractor implements EndRoundInputBoundary {
         final int winner = inputData.getWinner();
         match.endRound(winner);
 
-        boolean resultsSaved = true;
-        if (winner != Match.DRAW) {
-            final int loser = winner == Match.PLAYER_1 ? Match.PLAYER_2 : Match.PLAYER_1;
-            resultsSaved = record(match.getPlayer(winner), true);
-            resultsSaved = record(match.getPlayer(loser), false) && resultsSaved;
-        }
-
         final int matchWinner = match.getMatchWinner();
         final EndRoundOutputData outputData = new EndRoundOutputData(
                 winner,
@@ -41,14 +34,24 @@ public class EndRoundInteractor implements EndRoundInputBoundary {
                 match.getScore1(),
                 match.getScore2(),
                 matchWinner,
-                matchWinner == Match.NO_WINNER ? null : match.getPlayer(matchWinner).getUsername(),
-                resultsSaved);
+                matchWinner == Match.NO_WINNER ? null : match.getPlayer(matchWinner).getUsername());
 
         if (match.isMatchOver()) {
             presenter.prepareMatchOverView(outputData);
         }
         else {
             presenter.prepareRoundOverView(outputData);
+        }
+
+        // Saving goes through the account API, which can take seconds when the server is slow or can't be
+        // reached, so it happens after the result is on screen.
+        if (winner != Match.DRAW) {
+            final int loser = winner == Match.PLAYER_1 ? Match.PLAYER_2 : Match.PLAYER_1;
+            boolean saved = record(match.getPlayer(winner), true);
+            saved = record(match.getPlayer(loser), false) && saved;
+            if (!saved) {
+                presenter.prepareResultsNotSavedView();
+            }
         }
     }
 

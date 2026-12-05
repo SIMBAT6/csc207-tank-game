@@ -15,6 +15,7 @@ import use_case.view_leaderboard.ViewLeaderboardDataAccessInterface;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Saves and loads every player's win/loss record through the CSC207 account API
@@ -39,7 +40,12 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
     private static final String WINS = "wins";
     private static final String LOSSES = "losses";
 
-    private final OkHttpClient client = new OkHttpClient();
+    /** Short timeouts, so an unreachable server is reported within seconds (OkHttp waits 10 s by default). */
+    private final OkHttpClient client = new OkHttpClient.Builder()
+            .connectTimeout(3, TimeUnit.SECONDS)
+            .readTimeout(5, TimeUnit.SECONDS)
+            .writeTimeout(5, TimeUnit.SECONDS)
+            .build();
     private final String apiUrl;
     private final String account;
     private final String password;
@@ -59,8 +65,12 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
         this.password = password;
     }
 
+    /**
+     * Synchronized: each round's results are saved on a background thread, and every save reads, changes and
+     * writes the whole record, so a slow save must finish before the next round's save starts.
+     */
     @Override
-    public void recordResult(String username, boolean won) throws DataAccessException {
+    public synchronized void recordResult(String username, boolean won) throws DataAccessException {
         try {
             final JSONObject players = loadPlayers();
             final JSONObject record = players.optJSONObject(username);
