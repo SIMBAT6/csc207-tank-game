@@ -79,6 +79,8 @@ round, the result is **recorded** to their account through an external API, and 
 - **Random map:** the player chooses **Random**: the system generates a new random maze (a symmetric maze with
   several routes between the players, 10×7 to 13×9 cells).
 - **Guest player:** each side that is logged in plays with its account; a side that is not logged in plays as a guest.
+- **Custom rules:** with **Random spawn positions** turned on (main menu → **Custom**), both tanks start anywhere
+  clear of walls, facing any direction, picked again every round.
 
 #### UC3: Control Tank — *Lead: TODO Member 3*
 **Main Flow:**
@@ -167,7 +169,8 @@ See [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml) for the UML cla
 **`Maze`**
 - Variables: `rows`, `cols`, `cellSize`, `walls: List<Wall>`
 - Methods: `blocksCircle(x, y, radius)` (walls only — the maze must be enclosed by outer walls), `contains(x, y)`, `getWidth()`, `getHeight()`, `getWalls()`
-- Spawn points are marked `1` and `2` in the map text (`MazeLayout`, UC2); empty cells for power-ups are found by UC4.
+- Spawn points are marked `1` and `2` in the map text (`MazeLayout`, UC2), unless the Custom rule **Random spawn positions**
+  is on (see `SpawnPlan`); empty cells for power-ups are found by UC4.
 
 **`Wall`**
 - Variables: `x`, `y`, `width`, `height`
@@ -186,8 +189,18 @@ See [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml) for the UML cla
 - Methods: `recordWin()`, `recordLoss()`
 
 **`Match`**
-- Variables: `player1`, `player2`, `tank1`, `tank2`, `maze`, `bullets`, `powerUps`, `score1`, `score2`, `roundOver`, `winsToWin`
-- Methods: `startRound()`, `endRound(winner)`, `isMatchOver()`, `getMatchWinner()`, `getPlayer(side)`
+- Variables: `player1`, `player2`, `tank1`, `tank2`, `maze`, `bullets`, `powerUps`, `score1`, `score2`, `roundOver`, `winsToWin`,
+  `spawnPlan`
+- Methods: `startRound()`, `endRound(winner)`, `isMatchOver()`, `getMatchWinner()`, `getPlayer(side)`,
+  `setSpawnPlan(SpawnPlan)` (with no plan, each round starts the tanks where they started the first round)
+
+**`SpawnPlan`** *(interface; set by UC2 when the Custom rule **Random spawn positions** is on)*
+- Methods: `nextSpawns(): double[][]` (`{x, y, angle}` for tank 1, then tank 2; called at the start of every round)
+
+**`GameSettings`** *(immutable; the Custom rules, changed on the **Custom** screen)*
+- Constants: `DEFAULT` (all rules off)
+- Variables: `randomSpawns`
+- Methods: `isRandomSpawns()`, `withRandomSpawns(boolean): GameSettings`
 
 **`Leaderboard`**
 - Variables: `ranking: List<Player>`

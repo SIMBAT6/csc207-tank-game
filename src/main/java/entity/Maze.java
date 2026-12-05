@@ -6,8 +6,8 @@ import java.util.List;
 /**
  * A grid-based maze made of walls. The maze must be enclosed by outer walls: only walls
  * stop tanks and bullets, there is no invisible boundary.
- * Spawn points come from the map text ('1' and '2' in {@code MazeLayout}, UC2); empty cells for
- * power-ups are found by Collect Power-Up (UC4).
+ * Spawn points come from the map text ('1' and '2' in {@code MazeLayout}, UC2), or from a {@link SpawnPlan} when
+ * the Custom rule Random spawn positions is on; empty cells for power-ups are found by Collect Power-Up (UC4).
  */
 public class Maze {
     private final int rows;

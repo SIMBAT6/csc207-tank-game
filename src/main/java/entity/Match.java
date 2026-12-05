@@ -29,6 +29,8 @@ public class Match {
     /** Volatile: End Round (UC5) sets it on a background thread while the game loop reads it. */
     private volatile boolean roundOver;
     private int winsToWin = 1;
+    /** Where tanks start the next round; null puts them back where they started the first round. */
+    private SpawnPlan spawnPlan;
 
     public Match(Player player1, Player player2, Maze maze, Tank tank1, Tank tank2) {
         this.player1 = player1;
@@ -83,12 +85,28 @@ public class Match {
             return false;
         }
 
-        tank1 = tank1.respawn();
-        tank2 = tank2.respawn();
+        if (spawnPlan == null) {
+            tank1 = tank1.respawn();
+            tank2 = tank2.respawn();
+        }
+        else {
+            final double[][] spawns = spawnPlan.nextSpawns();
+            tank1 = new Tank(tank1.getId(), spawns[0][0], spawns[0][1], spawns[0][2]);
+            tank2 = new Tank(tank2.getId(), spawns[1][0], spawns[1][1], spawns[1][2]);
+        }
         bullets.clear();
         powerUps.clear();
         roundOver = false;
         return true;
+    }
+
+    /**
+     * Sets where tanks start each new round, e.g. random places (a Custom rule). Set by Start Match (UC2).
+     *
+     * @param spawnPlan the plan, or null to put the tanks back where they started the first round
+     */
+    public void setSpawnPlan(SpawnPlan spawnPlan) {
+        this.spawnPlan = spawnPlan;
     }
 
     public int getWinsToWin() {

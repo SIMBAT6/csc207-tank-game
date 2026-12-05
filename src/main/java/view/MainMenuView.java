@@ -25,6 +25,7 @@ public class MainMenuView extends JPanel {
     private final JLabel players = new JLabel();
     private final JButton startButton = new JButton("Start");
     private final JButton logInButton = new JButton("Log In");
+    private final JButton customButton = new JButton("Custom");
     private final JButton leaderboardButton = new JButton("Leaderboard");
 
     public MainMenuView() {
@@ -41,12 +42,17 @@ public class MainMenuView extends JPanel {
         add(players);
         add(Box.createVerticalStrut(16));
 
-        for (JButton button : new JButton[] {startButton, logInButton, leaderboardButton}) {
+        for (JButton button : new JButton[] {startButton, logInButton, customButton, leaderboardButton}) {
             button.setAlignmentX(Component.CENTER_ALIGNMENT);
             add(button);
             add(Box.createVerticalStrut(12));
         }
 
+    }
+
+    /** Runs when the Custom button is clicked: opens the custom rules (Customize Game). */
+    public void setCustomAction(Runnable action) {
+        customButton.addActionListener(e -> action.run());
     }
 
     /** Runs when the Leaderboard button is clicked (View Leaderboard, UC5). */

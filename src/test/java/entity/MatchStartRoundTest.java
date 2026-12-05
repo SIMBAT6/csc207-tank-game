@@ -160,4 +160,16 @@ class MatchStartRoundTest {
         // Respawning again still goes back to the first spawn point.
         assertAtSpawn(fresh.respawn(), Match.PLAYER_1, 100, 200, 0);
     }
+
+    @Test
+    void aSpawnPlanPicksWhereTanksStartTheNextRound() {
+        match.setSpawnPlan(() -> new double[][] {{300, 50, Math.PI / 2}, {60, 450, -Math.PI / 2}});
+        playARound();
+        match.endRound(Match.PLAYER_1);
+
+        assertTrue(match.startRound());
+
+        assertAtSpawn(match.getTank1(), Match.PLAYER_1, 300, 50, Math.PI / 2);
+        assertAtSpawn(match.getTank2(), Match.PLAYER_2, 60, 450, -Math.PI / 2);
+    }
 }

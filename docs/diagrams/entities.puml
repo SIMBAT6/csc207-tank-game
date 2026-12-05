@@ -106,9 +106,22 @@ class Match {
   - score1: int
   - score2: int
   - roundOver: boolean
+  - spawnPlan: SpawnPlan
   + tick(): void
   + startRound(): void
   + endRound(winner: Player): void
+  + setSpawnPlan(plan: SpawnPlan): void
+}
+
+interface SpawnPlan {
+  + nextSpawns(): double[][]
+}
+
+class GameSettings {
+  + {static} DEFAULT: GameSettings
+  - randomSpawns: boolean
+  + isRandomSpawns(): boolean
+  + withRandomSpawns(randomSpawns: boolean): GameSettings
 }
 
 PowerUp <|-- ShotgunPowerUp
@@ -121,6 +134,7 @@ Match "1" *-- "2" Tank
 Match "1" *-- "1" Maze
 Match "1" *-- "many" Bullet
 Match "1" *-- "many" PowerUp
+Match "1" o-- "0..1" SpawnPlan
 Tank "1" o-- "1" Weapon
 StandardWeapon ..|> Weapon
 Bullet --> Tank : owner
