@@ -19,11 +19,13 @@ Out of scope: deciding who survived (UC3), creating the match / next round and `
 
 1. `GameView` sees `roundOver` from UC3 and calls `EndRoundController.execute(winner)` (`Match.PLAYER_1`, `PLAYER_2` or `DRAW`).
 2. `EndRoundInteractor` gets the current `Match` and calls `match.endRound(winner)` (score +1, or nothing on a draw).
-3. For each side that is not a guest: `player.recordWin()` / `recordLoss()`, then `statsDataAccess.recordResult(username, won)`.
-   If saving throws `DataAccessException`, the round still counts and `resultsSaved = false`.
-4. `match.isMatchOver()`? → `prepareMatchOverView`, else `prepareRoundOverView`.
-5. `EndRoundPresenter` writes score, banner and warning into `EndRoundState`; `RoundResultOverlay` repaints and,
+3. `match.isMatchOver()`? → `prepareMatchOverView`, else `prepareRoundOverView`.
+4. `EndRoundPresenter` writes score and banner into `EndRoundState`; `RoundResultOverlay` repaints and,
    if the match is not over, starts the next round after `ROUND_DELAY_MS`.
+5. Only then, for each side that is not a guest: `player.recordWin()` / `recordLoss()`, then
+   `statsDataAccess.recordResult(username, won)`. Saving goes through the account API and can take seconds, so the
+   result is already on screen. If saving throws `DataAccessException`, the round still counts and the interactor
+   calls `prepareResultsNotSavedView()`, which shows a warning under the score bar.
 
 **View Leaderboard**
 

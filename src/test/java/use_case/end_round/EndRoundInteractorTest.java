@@ -35,6 +35,7 @@ class EndRoundInteractorTest {
     private static class RecordingPresenter implements EndRoundOutputBoundary {
         private EndRoundOutputData roundOver;
         private EndRoundOutputData matchOver;
+        private boolean notSaved;
 
         @Override
         public void prepareRoundOverView(EndRoundOutputData outputData) {
@@ -44,6 +45,11 @@ class EndRoundInteractorTest {
         @Override
         public void prepareMatchOverView(EndRoundOutputData outputData) {
             matchOver = outputData;
+        }
+
+        @Override
+        public void prepareResultsNotSavedView() {
+            notSaved = true;
         }
     }
 
@@ -80,7 +86,7 @@ class EndRoundInteractorTest {
         assertEquals(0, data.getScore2());
         assertEquals(Match.NO_WINNER, data.getMatchWinner());
         assertNull(data.getMatchWinnerName());
-        assertTrue(data.isResultsSaved());
+        assertFalse(presenter.notSaved);
         assertNull(presenter.matchOver);
 
         assertEquals(Arrays.asList("alice win", "bob loss"), stats.saved);
@@ -107,7 +113,7 @@ class EndRoundInteractorTest {
         assertNull(data.getRoundWinnerName());
         assertEquals(0, data.getScore1());
         assertEquals(0, data.getScore2());
-        assertTrue(data.isResultsSaved());
+        assertFalse(presenter.notSaved);
         assertTrue(stats.saved.isEmpty());
     }
 
@@ -119,7 +125,7 @@ class EndRoundInteractorTest {
 
         assertEquals(Arrays.asList("alice loss"), stats.saved);
         assertEquals(0, bob.getWins());
-        assertTrue(presenter.roundOver.isResultsSaved());
+        assertFalse(presenter.notSaved);
     }
 
     @Test
@@ -129,7 +135,23 @@ class EndRoundInteractorTest {
         interactor.execute(new EndRoundInputData(Match.PLAYER_1));
 
         assertEquals(1, presenter.roundOver.getScore1());
-        assertFalse(presenter.roundOver.isResultsSaved());
+        assertTrue(presenter.notSaved);
+    }
+
+    @Test
+    void theResultIsShownBeforeAnythingIsSaved() {
+        final List<String> order = new ArrayList<>();
+        interactor = new EndRoundInteractor(() -> match, (username, won) -> order.add("save " + username),
+                new RecordingPresenter() {
+                    @Override
+                    public void prepareRoundOverView(EndRoundOutputData outputData) {
+                        order.add("show");
+                    }
+                });
+
+        interactor.execute(new EndRoundInputData(Match.PLAYER_1));
+
+        assertEquals(Arrays.asList("show", "save alice", "save bob"), order);
     }
 
     @Test

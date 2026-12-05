@@ -7,9 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Turns each tick's output into sprites for the game screen. The interactor keeps reporting the
- * end of the round until End Round (UC5) scores it, so {@link ControlTankViewModel#ROUND_OVER}
- * is fired only on the first of those ticks.
+ * Turns each tick's output into sprites for the game screen. The interactor reports the end of a round once,
+ * on the tick it happens, and that fires {@link ControlTankViewModel#ROUND_OVER}; the frames after it, until
+ * End Round (UC5) scores the round, still show the winner.
  */
 public final class ControlTankPresenter implements ControlTankOutputBoundary {
     private final ControlTankViewModel viewModel;
@@ -21,19 +21,16 @@ public final class ControlTankPresenter implements ControlTankOutputBoundary {
     @Override
     public void prepareTickView(ControlTankOutputData outputData) {
         final ControlTankState state = show(outputData);
-        state.setRoundOver(false, outputData.getWinner());
+        state.setRoundOver(outputData.isRoundOver(), outputData.getWinner());
         viewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareRoundOverView(ControlTankOutputData outputData) {
         final ControlTankState state = show(outputData);
-        final boolean firstTick = !state.isRoundOver();
         state.setRoundOver(true, outputData.getWinner());
         viewModel.firePropertyChanged();
-        if (firstTick) {
-            viewModel.firePropertyChanged(ControlTankViewModel.ROUND_OVER);
-        }
+        viewModel.firePropertyChanged(ControlTankViewModel.ROUND_OVER);
     }
 
     private ControlTankState show(ControlTankOutputData outputData) {

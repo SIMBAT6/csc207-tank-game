@@ -156,6 +156,33 @@ class ControlTankInteractorTest {
     }
 
     @Test
+    void theEndOfARoundIsReportedOnlyOnTheTickItHappens() {
+        match.getBullets().add(new Bullet(Match.PLAYER_1, 280, 100, Bullet.SPEED, 0));
+        tick(NONE, NONE);
+
+        tick(NONE, NONE);
+
+        assertEquals(1, presenter.roundOverReports);
+        assertFalse(presenter.roundOver);
+        assertEquals(Match.PLAYER_1, presenter.output.getWinner());
+    }
+
+    @Test
+    void aKillOnTheFirstTickOfANewRoundIsReported() {
+        match.setWinsToWin(2);
+        match.setSpawnPlan(() -> new double[][] {{100, 100, 0}, {140, 100, Math.PI}});
+        match.getBullets().add(new Bullet(Match.PLAYER_1, 280, 100, Bullet.SPEED, 0));
+        tick(NONE, NONE);
+        match.endRound(Match.PLAYER_1);
+        match.startRound();
+
+        tick(FIRE, NONE);
+
+        assertFalse(match.getTank2().isAlive());
+        assertEquals(2, presenter.roundOverReports);
+    }
+
+    @Test
     void aFastBulletIsCheckedForHitsAfterEveryStep() {
         // 20 steps would carry it from x = 240 to x = 320, past tank 2 at x = 300.
         match.getBullets().add(new FastBullet(Match.PLAYER_1, 240, 100, Bullet.SPEED, 0, 20));
@@ -256,6 +283,7 @@ class ControlTankInteractorTest {
     private static final class RecordingPresenter implements ControlTankOutputBoundary {
         private ControlTankOutputData output;
         private boolean roundOver;
+        private int roundOverReports;
 
         @Override
         public void prepareTickView(ControlTankOutputData outputData) {
@@ -267,6 +295,7 @@ class ControlTankInteractorTest {
         public void prepareRoundOverView(ControlTankOutputData outputData) {
             output = outputData;
             roundOver = true;
+            roundOverReports++;
         }
     }
 }

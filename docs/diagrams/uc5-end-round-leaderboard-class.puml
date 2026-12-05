@@ -41,6 +41,7 @@ package "interface_adapter.end_round" {
     - viewModel: EndRoundViewModel
     + prepareRoundOverView(data: EndRoundOutputData): void
     + prepareMatchOverView(data: EndRoundOutputData): void
+    + prepareResultsNotSavedView(): void
   }
 
   class EndRoundViewModel
@@ -100,6 +101,7 @@ package "use_case.end_round" {
   interface EndRoundOutputBoundary {
     + prepareRoundOverView(data: EndRoundOutputData): void
     + prepareMatchOverView(data: EndRoundOutputData): void
+    + prepareResultsNotSavedView(): void
   }
 
   class EndRoundOutputData {
@@ -109,7 +111,6 @@ package "use_case.end_round" {
     - score2: int
     - matchWinner: int
     - matchWinnerName: String
-    - resultsSaved: boolean
   }
 }
 

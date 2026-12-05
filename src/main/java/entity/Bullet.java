@@ -22,7 +22,7 @@ import java.util.List;
 public class Bullet {
     public static final double DEFAULT_RADIUS = 3;
     public static final double SPEED = 5.0;
-    /** How many ticks a bullet lasts: 375 x 16 ms = 6 s. */
+    /** How many ticks a bullet lasts: 200 x 16 ms = 3.2 s. */
     public static final int LIFETIME = 200;
     public static final double ARMING_DISTANCE = 40;
 

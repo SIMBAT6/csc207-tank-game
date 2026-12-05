@@ -44,6 +44,10 @@ public class RoundResultOverlay implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         // End Round runs on a background thread (it calls the account API); Swing work goes to the event thread.
+        if (EndRoundViewModel.WARNING.equals(evt.getPropertyName())) {
+            // Only the warning changed; paint reads it every frame, and the banner and timer stay as they are.
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
             final EndRoundState state = viewModel.getState();
             showBanner = state.getBanner() != null;
@@ -68,6 +72,12 @@ public class RoundResultOverlay implements PropertyChangeListener {
         // Bright white so it stands out on the dark maze floor.
         g.setColor(Color.WHITE);
         drawCentered(g, "P1  " + state.getScore1() + " : " + state.getScore2() + "  P2", width, 24);
+        // Under the score bar, not the banner: saving finishes after the result is shown, maybe after the banner.
+        if (state.getWarning() != null) {
+            g.setFont(g.getFont().deriveFont(Font.PLAIN, 14f));
+            g.setColor(new Color(255, 200, 80));
+            drawCentered(g, state.getWarning(), width, 44);
+        }
 
         if (!showBanner) {
             return;
@@ -80,10 +90,6 @@ public class RoundResultOverlay implements PropertyChangeListener {
         drawCentered(g, state.getBanner(), width, height / 2);
 
         g.setFont(g.getFont().deriveFont(Font.PLAIN, 14f));
-        if (state.getWarning() != null) {
-            g.setColor(new Color(255, 200, 80));
-            drawCentered(g, state.getWarning(), width, height / 2 + 28);
-        }
         if (state.isMatchOver()) {
             g.setColor(Color.LIGHT_GRAY);
             drawCentered(g, "Press Esc to return to the menu", width, height / 2 + 48);

@@ -17,7 +17,8 @@ import java.util.List;
  *   <li>each bullet moves {@code getStepsPerTick()} steps, checking for hits after every step,
  *       then ages by one tick;</li>
  *   <li>expired bullets are removed;</li>
- *   <li>the presenter gets the frame, or the winner once fewer than two tanks are alive.</li>
+ *   <li>the presenter gets the frame. On the tick that leaves fewer than two tanks alive it is told, once, that
+ *       the round is over; later frames, until End Round scores the round, still carry the winner.</li>
  * </ol>
  * Scoring the round is End Round's job (UC5), so this class never calls {@code Match.endRound}.
  */
@@ -38,6 +39,7 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
             return;
         }
         final List<Tank> tanks = List.of(match.getTank1(), match.getTank2());
+        final boolean bothAlive = match.getTank1().isAlive() && match.getTank2().isAlive();
 
         controlTank(match.getTank1(), inputData.getPlayer1(), match, tanks);
         controlTank(match.getTank2(), inputData.getPlayer2(), match, tanks);
@@ -47,7 +49,9 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
         match.getBullets().removeIf(Bullet::isExpired);
 
         final ControlTankOutputData outputData = toOutputData(match, tanks);
-        if (outputData.isRoundOver()) {
+        // Only the tick that ends the round reports it. Looking at the tanks, not at an earlier report, means a
+        // kill on the very first tick of a new round is reported too.
+        if (bothAlive && outputData.isRoundOver()) {
             presenter.prepareRoundOverView(outputData);
         } else {
             presenter.prepareTickView(outputData);

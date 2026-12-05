@@ -37,9 +37,18 @@ public class EndRoundPresenter implements EndRoundOutputBoundary {
         state.setScore1(outputData.getScore1());
         state.setScore2(outputData.getScore2());
         state.setBanner(banner);
-        state.setWarning(outputData.isResultsSaved() ? null : NOT_SAVED_WARNING);
+        // Saving comes after the result; a failure shows its warning then.
+        state.setWarning(null);
         state.setMatchOver(matchOver);
         viewModel.setState(state);
         viewModel.firePropertyChanged();
+    }
+
+    @Override
+    public void prepareResultsNotSavedView() {
+        final EndRoundState state = viewModel.getState();
+        state.setWarning(NOT_SAVED_WARNING);
+        viewModel.setState(state);
+        viewModel.firePropertyChanged(EndRoundViewModel.WARNING);
     }
 }
