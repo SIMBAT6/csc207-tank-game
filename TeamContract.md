@@ -9,9 +9,9 @@ This contract sets out shared expectations and commitments for how our team will
 
 ### Communication
 
-* **Platform:** we use **TODO (e.g. Discord / WeChat)** for day-to-day messages, and GitHub (pull requests, reviews and
+* **Platform:** we use **Instagram (group chat)** for day-to-day messages, and GitHub (pull requests, reviews and
   comments) for anything about the code.
-* **Response time:** each teammate replies to messages within **TODO (e.g. 1 day)**, and to a review request on their
+* **Response time:** each teammate replies to messages within **2 days**, and to a review request on their
   pull request within 2 days.
 * **What to tell the team about:**
   - if you think you will miss a deadline, or can't finish your part of the project, as early as possible;
@@ -75,3 +75,4 @@ Team Member Signatures:
 Seojin Ahn
 Jinghan Cao
 Simba Tao
+Even Ng
