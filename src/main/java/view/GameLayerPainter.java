@@ -9,5 +9,10 @@ import java.awt.Graphics2D;
  */
 @FunctionalInterface
 public interface GameLayerPainter {
+    /**
+     * Draws this layer's part of the screen.
+     *
+     * @param g the graphics context to draw on (a copy only this painter uses)
+     */
     void paint(Graphics2D g);
 }

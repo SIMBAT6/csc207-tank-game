@@ -1,14 +1,47 @@
 package use_case.control_tank;
 
-import entity.Match;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import entity.Match;
 
 /**
  * The tanks and bullets to draw after a tick, as plain values so outer layers can't change the game.
  */
 public final class ControlTankOutputData {
+    private final List<TankData> tanks;
+    private final List<BulletData> bullets;
+    private final int winner;
+
+    /**
+     * Creates the output of one tick.
+     *
+     * @param tanks   both tanks as drawn
+     * @param bullets every bullet on the field
+     * @param winner {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW} once the round is over,
+     *               {@code Match.NO_WINNER} while it is still going
+     */
+    public ControlTankOutputData(List<TankData> tanks, List<BulletData> bullets, int winner) {
+        this.tanks = new ArrayList<>(tanks);
+        this.bullets = new ArrayList<>(bullets);
+        this.winner = winner;
+    }
+
+    public List<TankData> getTanks() {
+        return new ArrayList<>(tanks);
+    }
+
+    public List<BulletData> getBullets() {
+        return new ArrayList<>(bullets);
+    }
+
+    public int getWinner() {
+        return winner;
+    }
+
+    public boolean isRoundOver() {
+        return winner != Match.NO_WINNER;
+    }
 
     /** One tank's position and look. */
     public static final class TankData {
@@ -80,7 +113,11 @@ public final class ControlTankOutputData {
             return radius;
         }
 
-        /** @return points {x, y}; a copy, so changing it changes nothing here */
+        /**
+         * Returns the points to draw.
+         *
+         * @return points {x, y}; a copy, so changing it changes nothing here
+         */
         public List<double[]> getPath() {
             return copy(path);
         }
@@ -92,35 +129,5 @@ public final class ControlTankOutputData {
             }
             return copy;
         }
-    }
-
-    private final List<TankData> tanks;
-    private final List<BulletData> bullets;
-    private final int winner;
-
-    /**
-     * @param winner {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW} once the round is over,
-     *               {@code Match.NO_WINNER} while it is still going
-     */
-    public ControlTankOutputData(List<TankData> tanks, List<BulletData> bullets, int winner) {
-        this.tanks = new ArrayList<>(tanks);
-        this.bullets = new ArrayList<>(bullets);
-        this.winner = winner;
-    }
-
-    public List<TankData> getTanks() {
-        return new ArrayList<>(tanks);
-    }
-
-    public List<BulletData> getBullets() {
-        return new ArrayList<>(bullets);
-    }
-
-    public int getWinner() {
-        return winner;
-    }
-
-    public boolean isRoundOver() {
-        return winner != Match.NO_WINNER;
     }
 }

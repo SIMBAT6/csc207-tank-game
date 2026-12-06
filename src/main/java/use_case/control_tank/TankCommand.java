@@ -12,6 +12,8 @@ public final class TankCommand {
     private final boolean fire;
 
     /**
+     * Creates a command. Values other than -1, 0 and 1 are reduced to their sign.
+     *
      * @param drive 1 forward, -1 backward, 0 stay
      * @param turn  1 clockwise, -1 counter-clockwise, 0 keep the angle
      * @param fire  whether the fire key is held

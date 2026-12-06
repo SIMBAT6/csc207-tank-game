@@ -1,9 +1,9 @@
 package interface_adapter.control_tank;
 
-import use_case.control_tank.TankCommand;
-
 import java.awt.event.KeyEvent;
 import java.util.Set;
+
+import use_case.control_tank.TankCommand;
 
 /**
  * Which keys drive one player's tank. Turns the keys held this tick into a {@link TankCommand},
@@ -31,14 +31,23 @@ public final class KeyBindings {
         this.fire = fire;
     }
 
-    /** Opposite keys held together cancel out. */
+    /**
+     * Turns the keys held this tick into a command. Opposite keys held together cancel out.
+     *
+     * @param pressedKeys the key codes held down this tick
+     * @return the command for this player's tank
+     */
     public TankCommand toCommand(Set<Integer> pressedKeys) {
-        int drive = held(pressedKeys, forward) - held(pressedKeys, backward);
-        int turn = held(pressedKeys, right) - held(pressedKeys, left);
+        final int drive = held(pressedKeys, forward) - held(pressedKeys, backward);
+        final int turn = held(pressedKeys, right) - held(pressedKeys, left);
         return new TankCommand(drive, turn, pressedKeys.contains(fire));
     }
 
     private static int held(Set<Integer> pressedKeys, int key) {
-        return pressedKeys.contains(key) ? 1 : 0;
+        int held = 0;
+        if (pressedKeys.contains(key)) {
+            held = 1;
+        }
+        return held;
     }
 }

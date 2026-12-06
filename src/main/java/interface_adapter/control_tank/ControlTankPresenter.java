@@ -1,10 +1,10 @@
 package interface_adapter.control_tank;
 
-import use_case.control_tank.ControlTankOutputBoundary;
-import use_case.control_tank.ControlTankOutputData;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import use_case.control_tank.ControlTankOutputBoundary;
+import use_case.control_tank.ControlTankOutputData;
 
 /**
  * Turns each tick's output into sprites for the game screen. The interactor reports the end of a round once,

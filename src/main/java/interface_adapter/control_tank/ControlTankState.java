@@ -7,6 +7,44 @@ import java.util.List;
  * What the game screen shows for Control Tank: every tank and bullet, and the winner once the round is over.
  */
 public final class ControlTankState {
+    private List<TankSprite> tanks = new ArrayList<>();
+    private List<BulletSprite> bullets = new ArrayList<>();
+    private boolean roundOver;
+    private int winner;
+
+    public List<TankSprite> getTanks() {
+        return new ArrayList<>(tanks);
+    }
+
+    public List<BulletSprite> getBullets() {
+        return new ArrayList<>(bullets);
+    }
+
+    public boolean isRoundOver() {
+        return roundOver;
+    }
+
+    /**
+     * Returns who won the round.
+     *
+     * @return {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW} once the round is over
+     */
+    public int getWinner() {
+        return winner;
+    }
+
+    void setTanks(List<TankSprite> tanks) {
+        this.tanks = new ArrayList<>(tanks);
+    }
+
+    void setBullets(List<BulletSprite> bullets) {
+        this.bullets = new ArrayList<>(bullets);
+    }
+
+    void setRoundOver(boolean over, int roundWinner) {
+        this.roundOver = over;
+        this.winner = roundWinner;
+    }
 
     /** A tank as drawn: position, facing, size, and whether it is destroyed or shielded. */
     public static final class TankSprite {
@@ -81,40 +119,5 @@ public final class ControlTankState {
         public List<double[]> getPath() {
             return new ArrayList<>(path);
         }
-    }
-
-    private List<TankSprite> tanks = new ArrayList<>();
-    private List<BulletSprite> bullets = new ArrayList<>();
-    private boolean roundOver;
-    private int winner;
-
-    public List<TankSprite> getTanks() {
-        return new ArrayList<>(tanks);
-    }
-
-    public List<BulletSprite> getBullets() {
-        return new ArrayList<>(bullets);
-    }
-
-    public boolean isRoundOver() {
-        return roundOver;
-    }
-
-    /** @return {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW} once the round is over */
-    public int getWinner() {
-        return winner;
-    }
-
-    void setTanks(List<TankSprite> tanks) {
-        this.tanks = new ArrayList<>(tanks);
-    }
-
-    void setBullets(List<BulletSprite> bullets) {
-        this.bullets = new ArrayList<>(bullets);
-    }
-
-    void setRoundOver(boolean roundOver, int winner) {
-        this.roundOver = roundOver;
-        this.winner = winner;
     }
 }

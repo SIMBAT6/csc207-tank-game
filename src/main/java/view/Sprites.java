@@ -17,25 +17,36 @@ final class Sprites {
     }
 
     /**
+     * Loads one sprite image.
+     *
      * @param name file name inside the sprites folder, e.g. "tank-blue.png"
      * @return the image, or null if it is missing or can't be read
      */
     static BufferedImage load(String name) {
         final URL url = Sprites.class.getResource("/sprites/" + name);
-        if (url == null) {
-            return null;
+        BufferedImage image = null;
+        if (url != null) {
+            try {
+                image = ImageIO.read(url);
+            }
+            catch (IOException error) {
+                // A missing or broken image means "draw shapes instead".
+                image = null;
+            }
         }
-        try {
-            return ImageIO.read(url);
-        }
-        catch (IOException e) {
-            return null;
-        }
+        return image;
     }
 
     /**
      * Draws a square image centred on (x, y), scaled to {@code size} pixels and turned by {@code angle}
      * radians (clockwise, like the game's angles).
+     *
+     * @param g     the graphics context to draw on
+     * @param image the square image
+     * @param x     the centre x (pixels)
+     * @param y     the centre y (pixels)
+     * @param size  the drawn width and height (pixels)
+     * @param angle how far to turn the image (radians)
      */
     static void drawCentred(Graphics2D g, BufferedImage image, double x, double y, double size, double angle) {
         final Graphics2D g2 = (Graphics2D) g.create();
