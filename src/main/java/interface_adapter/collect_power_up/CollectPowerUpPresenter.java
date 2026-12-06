@@ -49,11 +49,17 @@ public class CollectPowerUpPresenter implements CollectPowerUpOutputBoundary {
         viewModel.firePropertyChanged();
     }
 
-    /** "SHOTGUN" -> "Shotgun". */
+    /**
+     * Turns a type name into a label, for example "SHOTGUN" into "Shotgun".
+     *
+     * @param type the power-up type name, or ""
+     * @return the label, or "" if the type is empty
+     */
     static String prettyName(String type) {
-        if (type.isEmpty()) {
-            return type;
+        String label = type;
+        if (!type.isEmpty()) {
+            label = type.charAt(0) + type.substring(1).toLowerCase();
         }
-        return type.charAt(0) + type.substring(1).toLowerCase();
+        return label;
     }
 }

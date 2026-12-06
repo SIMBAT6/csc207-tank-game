@@ -6,31 +6,6 @@ import java.util.List;
 /** What the game screen needs to draw power-ups and the HUD. */
 public class PowerUpState {
 
-    /** One power-up icon to draw on the map. */
-    public static class Icon {
-        private final String label;
-        private final double x;
-        private final double y;
-
-        public Icon(String label, double x, double y) {
-            this.label = label;
-            this.x = x;
-            this.y = y;
-        }
-
-        public String getLabel() {
-            return label;
-        }
-
-        public double getX() {
-            return x;
-        }
-
-        public double getY() {
-            return y;
-        }
-    }
-
     private List<Icon> icons = new ArrayList<>();
     /** Per player, e.g. "Shotgun (8s)" or "" when no power-up. */
     private List<String> hudLabels = new ArrayList<>();
@@ -59,5 +34,30 @@ public class PowerUpState {
 
     public void setAimPaths(List<List<double[]>> aimPaths) {
         this.aimPaths = new ArrayList<>(aimPaths);
+    }
+
+    /** One power-up icon to draw on the map. */
+    public static class Icon {
+        private final String label;
+        private final double x;
+        private final double y;
+
+        public Icon(String label, double posX, double posY) {
+            this.label = label;
+            this.x = posX;
+            this.y = posY;
+        }
+
+        public String getLabel() {
+            return label;
+        }
+
+        public double getX() {
+            return x;
+        }
+
+        public double getY() {
+            return y;
+        }
     }
 }

@@ -12,6 +12,11 @@ public class CollectPowerUpController {
         this.interactor = interactor;
     }
 
+    /**
+     * Runs Collect Power-Up for one game tick.
+     *
+     * @param tick the number of the current tick
+     */
     public void execute(long tick) {
         interactor.execute(new CollectPowerUpInputData(tick));
     }

@@ -9,31 +9,6 @@ import java.util.List;
  */
 public class CollectPowerUpOutputData {
 
-    /** One power-up lying on the map. */
-    public static class MapItem {
-        private final String type;
-        private final double x;
-        private final double y;
-
-        public MapItem(String type, double x, double y) {
-            this.type = type;
-            this.x = x;
-            this.y = y;
-        }
-
-        public String getType() {
-            return type;
-        }
-
-        public double getX() {
-            return x;
-        }
-
-        public double getY() {
-            return y;
-        }
-    }
-
     private final List<MapItem> mapItems;
     private final List<String> activePowerUps;
     private final List<Integer> remainingTicks;
@@ -41,6 +16,8 @@ public class CollectPowerUpOutputData {
     private final int collectedByPlayer;
 
     /**
+     * Creates the output data for one tick.
+     *
      * @param mapItems          power-ups currently on the map
      * @param activePowerUps    per player, the name of the held power-up or "" if none
      * @param remainingTicks    per player, ticks left on the held power-up (0 if none)
@@ -75,5 +52,30 @@ public class CollectPowerUpOutputData {
 
     public int getCollectedByPlayer() {
         return collectedByPlayer;
+    }
+
+    /** One power-up lying on the map. */
+    public static class MapItem {
+        private final String type;
+        private final double x;
+        private final double y;
+
+        public MapItem(String type, double posX, double posY) {
+            this.type = type;
+            this.x = posX;
+            this.y = posY;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public double getX() {
+            return x;
+        }
+
+        public double getY() {
+            return y;
+        }
     }
 }

@@ -18,9 +18,9 @@ public class LaserBeam extends Bullet {
     private final List<double[]> bouncePoints = new ArrayList<>();
     private boolean finished;
 
-    public LaserBeam(int ownerId, double x, double y, double velocityX, double velocityY) {
-        super(ownerId, x, y, velocityX, velocityY, VISIBLE_TICKS);
-        bouncePoints.add(new double[] {x, y});
+    public LaserBeam(int ownerId, double posX, double posY, double velocityX, double velocityY) {
+        super(ownerId, posX, posY, velocityX, velocityY, VISIBLE_TICKS);
+        bouncePoints.add(new double[] {posX, posY});
     }
 
     /** Moves one step and records the point if the beam bounced off a wall. */
@@ -37,7 +37,11 @@ public class LaserBeam extends Bullet {
     /** All of the beam's length in the first tick, then it stays still. */
     @Override
     public int getStepsPerTick() {
-        return finished ? 0 : MAX_STEPS;
+        int steps = MAX_STEPS;
+        if (finished) {
+            steps = 0;
+        }
+        return steps;
     }
 
     /** The first tick is over: stop moving, just stay visible until the lifetime runs out. */

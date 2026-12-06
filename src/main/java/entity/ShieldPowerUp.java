@@ -7,8 +7,8 @@ package entity;
 public class ShieldPowerUp extends PowerUp {
     public static final int DURATION = 300;
 
-    public ShieldPowerUp(double x, double y) {
-        super(x, y, DURATION, UNLIMITED_AMMO);
+    public ShieldPowerUp(double posX, double posY) {
+        super(posX, posY, DURATION, UNLIMITED_AMMO);
     }
 
     @Override

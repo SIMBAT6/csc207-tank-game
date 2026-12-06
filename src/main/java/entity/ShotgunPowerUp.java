@@ -13,8 +13,8 @@ public class ShotgunPowerUp extends PowerUp implements Weapon {
     /** Angle between two neighbouring pellets, in radians (15 degrees). */
     public static final double SPREAD = Math.toRadians(15);
 
-    public ShotgunPowerUp(double x, double y) {
-        super(x, y, DURATION, AMMO);
+    public ShotgunPowerUp(double posX, double posY) {
+        super(posX, posY, DURATION, AMMO);
     }
 
     @Override

@@ -10,6 +10,7 @@ import java.util.List;
  * in {@link #applyTo(Tank)}, and undoes that in {@link #removeFrom(Tank, Maze)} when it expires
  * or is replaced. New power-ups are added by subclassing (Open/Closed Principle).</p>
  */
+// -@cs[AbstractClassName] PowerUp is the domain name used by Match, Tank and the README
 public abstract class PowerUp {
     /** Ammo value meaning "not limited by shots". */
     public static final int UNLIMITED_AMMO = -1;
@@ -20,22 +21,32 @@ public abstract class PowerUp {
     private int ammo;
 
     /**
-     * @param x        x position (pixels) of the power-up's centre on the map
-     * @param y        y position (pixels) of the power-up's centre on the map
+     * Creates a power-up lying on the map.
+     *
+     * @param posX     x position (pixels) of the power-up's centre on the map
+     * @param posY     y position (pixels) of the power-up's centre on the map
      * @param duration how many ticks the effect lasts once collected
      * @param ammo     shots before it runs out, or {@link #UNLIMITED_AMMO}
      */
-    protected PowerUp(double x, double y, int duration, int ammo) {
-        this.x = x;
-        this.y = y;
+    protected PowerUp(double posX, double posY, int duration, int ammo) {
+        this.x = posX;
+        this.y = posY;
         this.duration = duration;
         this.ammo = ammo;
     }
 
-    /** @return which kind of power-up this is, for the HUD and the map icon. */
+    /**
+     * Says which kind of power-up this is, for the HUD and the map icon.
+     *
+     * @return the power-up type
+     */
     public abstract PowerUpType getType();
 
-    /** Gives this power-up's effect to the tank that collected it. */
+    /**
+     * Gives this power-up's effect to the tank that collected it.
+     *
+     * @param tank the tank that collected this power-up
+     */
     public abstract void applyTo(Tank tank);
 
     /**
@@ -50,6 +61,10 @@ public abstract class PowerUp {
     /**
      * Points {x, y} of an aim line to draw while a tank holds this power-up.
      * Most power-ups have none; the laser shows where its beam would bounce.
+     *
+     * @param holder the tank holding this power-up
+     * @param maze the current maze
+     * @return the points of the aim line, or an empty list
      */
     public List<double[]> getAimPath(Tank holder, Maze maze) {
         return List.of();
@@ -70,6 +85,8 @@ public abstract class PowerUp {
     }
 
     /**
+     * Checks whether this power-up has run out.
+     *
      * @param holder the tank holding this power-up
      * @return true when the duration has run out or the ammo is used up
      */
@@ -85,7 +102,11 @@ public abstract class PowerUp {
         return y;
     }
 
-    /** @return ticks left before this power-up expires. */
+    /**
+     * Returns the ticks left before this power-up expires.
+     *
+     * @return the remaining duration in ticks
+     */
     public int getDuration() {
         return duration;
     }
