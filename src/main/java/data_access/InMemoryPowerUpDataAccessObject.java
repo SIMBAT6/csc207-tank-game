@@ -21,6 +21,11 @@ public class InMemoryPowerUpDataAccessObject implements CollectPowerUpDataAccess
         return currentMatch;
     }
 
+    /**
+     * Stores the match being played and forgets every held power-up.
+     *
+     * @param match the new current match
+     */
     public void setCurrentMatch(Match match) {
         this.currentMatch = match;
         clearActivePowerUps();

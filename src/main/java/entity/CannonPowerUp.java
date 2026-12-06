@@ -9,8 +9,8 @@ public class CannonPowerUp extends PowerUp implements Weapon {
     public static final int DURATION = 600;
     public static final int AMMO = 1;
 
-    public CannonPowerUp(double x, double y) {
-        super(x, y, DURATION, AMMO);
+    public CannonPowerUp(double posX, double posY) {
+        super(posX, posY, DURATION, AMMO);
     }
 
     @Override

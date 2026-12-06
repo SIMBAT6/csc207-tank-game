@@ -10,8 +10,8 @@ public class LaserPowerUp extends PowerUp implements Weapon {
     public static final int DURATION = 600;
     public static final int AMMO = 2;
 
-    public LaserPowerUp(double x, double y) {
-        super(x, y, DURATION, AMMO);
+    public LaserPowerUp(double posX, double posY) {
+        super(posX, posY, DURATION, AMMO);
     }
 
     @Override

@@ -7,8 +7,8 @@ package entity;
 public class CannonBullet extends Bullet {
     public static final double RADIUS = 6;
 
-    public CannonBullet(int ownerId, double x, double y, double velocityX, double velocityY) {
-        super(ownerId, x, y, velocityX, velocityY);
+    public CannonBullet(int ownerId, double posX, double posY, double velocityX, double velocityY) {
+        super(ownerId, posX, posY, velocityX, velocityY);
     }
 
     @Override

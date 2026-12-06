@@ -10,13 +10,24 @@ import entity.Tank;
  */
 public interface CollectPowerUpDataAccessInterface {
 
-    /** @return the match being played, or null before a match has started. */
+    /**
+     * Returns the match being played.
+     *
+     * @return the current match, or null before a match has started
+     */
     Match getCurrentMatch();
 
-    /** @return the power-up this tank holds, or null if it has none. */
+    /**
+     * Returns the power-up a tank holds.
+     *
+     * @param tank the tank
+     * @return the power-up this tank holds, or null if it has none
+     */
     PowerUp getActivePowerUp(Tank tank);
 
     /**
+     * Remembers which power-up a tank holds.
+     *
      * @param tank    the tank
      * @param powerUp the power-up it now holds, or null to clear it
      */

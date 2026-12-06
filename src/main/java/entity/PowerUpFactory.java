@@ -12,25 +12,41 @@ public class PowerUpFactory {
         this.random = random;
     }
 
-    public PowerUp create(PowerUpType type, double x, double y) {
+    /**
+     * Creates a power-up of the given type.
+     *
+     * @param type which power-up to create
+     * @param posX x position (pixels) on the map
+     * @param posY y position (pixels) on the map
+     * @return the new power-up
+     * @throws IllegalArgumentException if the type is unknown
+     */
+    public PowerUp create(PowerUpType type, double posX, double posY) {
         switch (type) {
             case SHOTGUN:
-                return new ShotgunPowerUp(x, y);
+                return new ShotgunPowerUp(posX, posY);
             case CANNON:
-                return new CannonPowerUp(x, y);
+                return new CannonPowerUp(posX, posY);
             case SHIELD:
-                return new ShieldPowerUp(x, y);
+                return new ShieldPowerUp(posX, posY);
             case SHRINK:
-                return new ShrinkPowerUp(x, y);
+                return new ShrinkPowerUp(posX, posY);
             case LASER:
-                return new LaserPowerUp(x, y);
+                return new LaserPowerUp(posX, posY);
             default:
                 throw new IllegalArgumentException("Unknown power-up type: " + type);
         }
     }
 
-    public PowerUp createRandom(double x, double y) {
+    /**
+     * Creates a power-up of a random type.
+     *
+     * @param posX x position (pixels) on the map
+     * @param posY y position (pixels) on the map
+     * @return the new power-up
+     */
+    public PowerUp createRandom(double posX, double posY) {
         final PowerUpType[] types = PowerUpType.values();
-        return create(types[random.nextInt(types.length)], x, y);
+        return create(types[random.nextInt(types.length)], posX, posY);
     }
 }

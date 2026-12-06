@@ -9,8 +9,8 @@ public class ShrinkPowerUp extends PowerUp {
     public static final int DURATION = 300;
     public static final double SHRUNK_RADIUS = 8;
 
-    public ShrinkPowerUp(double x, double y) {
-        super(x, y, DURATION, UNLIMITED_AMMO);
+    public ShrinkPowerUp(double posX, double posY) {
+        super(posX, posY, DURATION, UNLIMITED_AMMO);
     }
 
     @Override
@@ -23,7 +23,13 @@ public class ShrinkPowerUp extends PowerUp {
         tank.setRadius(SHRUNK_RADIUS);
     }
 
-    /** @return false while a wall is too close for the tank to grow back; try again next tick. */
+    /**
+     * Grows the tank back to its normal size, but only if there is room.
+     *
+     * @param tank the shrunk tank
+     * @param maze the current maze
+     * @return false while a wall is too close for the tank to grow back; try again next tick
+     */
     @Override
     public boolean removeFrom(Tank tank, Maze maze) {
         return tank.tryResetRadius(maze);

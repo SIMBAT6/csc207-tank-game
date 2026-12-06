@@ -52,28 +52,32 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
         if (match == null) {
             presenter.prepareSuccessView(new CollectPowerUpOutputData(
                     List.of(), List.of("", ""), List.of(0, 0), List.of(List.of(), List.of()), -1));
-            return;
         }
-        final List<Tank> tanks = List.of(match.getTank1(), match.getTank2());
-
-        if (match.isRoundOver()) {
+        else if (match.isRoundOver()) {
+            final List<Tank> tanks = List.of(match.getTank1(), match.getTank2());
             resetForNewRound(match, tanks);
             presenter.prepareSuccessView(buildOutputData(match, tanks, -1));
-            return;
         }
-        updateActivePowerUps(tanks, match.getMaze());
-        if (inputData.getTick() > 0 && inputData.getTick() % SPAWN_INTERVAL == 0) {
-            trySpawnPowerUp(match, tanks);
+        else {
+            final List<Tank> tanks = List.of(match.getTank1(), match.getTank2());
+            updateActivePowerUps(tanks, match.getMaze());
+            if (inputData.getTick() > 0 && inputData.getTick() % SPAWN_INTERVAL == 0) {
+                trySpawnPowerUp(match, tanks);
+            }
+            final int collectedBy = checkCollection(match, tanks);
+            presenter.prepareSuccessView(buildOutputData(match, tanks, collectedBy));
         }
-        final int collectedBy = checkCollection(match, tanks);
-        presenter.prepareSuccessView(buildOutputData(match, tanks, collectedBy));
     }
 
     /**
-     * Round over: take every power-up's effect off the tanks (normal weapon, no shield, normal size
-     * where there is room), forget all held power-ups and remove the ones lying on the map.
-     * Runs every tick while the round-result banner is shown, so nothing carries into the next
-     * round, whether Start Match makes new tanks or reuses these ones.
+     * Takes every power-up away when the round is over.
+     * Removes each effect from the tanks (normal weapon, no shield, normal size where there is room),
+     * forgets all held power-ups and removes the ones lying on the map. Runs every tick while the
+     * round-result banner is shown, so nothing carries into the next round, whether Start Match
+     * makes new tanks or reuses these ones.
+     *
+     * @param match the current match
+     * @param tanks both tanks
      */
     private void resetForNewRound(Match match, List<Tank> tanks) {
         for (Tank tank : tanks) {
@@ -87,8 +91,12 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
     }
 
     /**
-     * Alt flow: the duration runs out or the ammo is used -> the tank goes back to normal.
-     * If it can't yet (a shrunk tank next to a wall), it stays held and is tried again next tick.
+     * Counts down each held power-up and takes it away when it expires (alternative flow).
+     * When the duration runs out or the ammo is used, the tank goes back to normal. If it can't yet
+     * (a shrunk tank next to a wall), it stays held and is tried again next tick.
+     *
+     * @param tanks both tanks
+     * @param maze the current maze
      */
     private void updateActivePowerUps(List<Tank> tanks, Maze maze) {
         for (Tank tank : tanks) {
@@ -102,56 +110,79 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
         }
     }
 
-    /** Main flow step 1. Alt flow: the map already has the maximum number -> no spawn. */
+    /**
+     * Spawns a random power-up on a free empty cell (main flow step 1).
+     * Nothing spawns when the map already has the maximum number (alternative flow).
+     *
+     * @param match the current match
+     * @param tanks both tanks
+     */
     private void trySpawnPowerUp(Match match, List<Tank> tanks) {
-        if (match.getPowerUps().size() >= MAX_POWER_UPS_ON_MAP) {
-            return;
-        }
-        final List<double[]> candidates = new ArrayList<>();
-        for (double[] cell : emptyCellCentres(match.getMaze())) {
-            if (isFreeSpot(cell[0], cell[1], match, tanks)) {
-                candidates.add(cell);
+        if (match.getPowerUps().size() < MAX_POWER_UPS_ON_MAP) {
+            final List<double[]> candidates = new ArrayList<>();
+            for (double[] cell : emptyCellCentres(match.getMaze())) {
+                if (isFreeSpot(cell[0], cell[1], match, tanks)) {
+                    candidates.add(cell);
+                }
             }
-        }
-        if (!candidates.isEmpty()) {
-            final double[] spot = candidates.get(random.nextInt(candidates.size()));
-            match.getPowerUps().add(powerUpFactory.createRandom(spot[0], spot[1]));
+            if (!candidates.isEmpty()) {
+                final double[] spot = candidates.get(random.nextInt(candidates.size()));
+                match.getPowerUps().add(powerUpFactory.createRandom(spot[0], spot[1]));
+            }
         }
     }
 
-    /** Centres of all maze cells where a power-up would not overlap a wall. */
+    /**
+     * Finds the centres of all maze cells where a power-up would not overlap a wall.
+     *
+     * @param maze the current maze
+     * @return the centre points {x, y} of those cells
+     */
     private static List<double[]> emptyCellCentres(Maze maze) {
         final List<double[]> cells = new ArrayList<>();
         final int size = maze.getCellSize();
         for (int row = 0; row < maze.getRows(); row++) {
             for (int col = 0; col < maze.getCols(); col++) {
-                final double x = col * size + size / 2.0;
-                final double y = row * size + size / 2.0;
-                if (!maze.blocksCircle(x, y, POWER_UP_RADIUS)) {
-                    cells.add(new double[] {x, y});
+                final double centreX = col * size + size / 2.0;
+                final double centreY = row * size + size / 2.0;
+                if (!maze.blocksCircle(centreX, centreY, POWER_UP_RADIUS)) {
+                    cells.add(new double[] {centreX, centreY});
                 }
             }
         }
         return cells;
     }
 
-    private static boolean isFreeSpot(double x, double y, Match match, List<Tank> tanks) {
+    /**
+     * Checks that a spot is far enough from both tanks and every power-up already on the map.
+     *
+     * @param posX x of the spot
+     * @param posY y of the spot
+     * @param match the current match
+     * @param tanks both tanks
+     * @return true if a power-up may spawn there
+     */
+    private static boolean isFreeSpot(double posX, double posY, Match match, List<Tank> tanks) {
+        boolean free = true;
         for (Tank tank : tanks) {
-            if (distance(x, y, tank.getX(), tank.getY()) < MIN_SPAWN_DISTANCE) {
-                return false;
+            if (distance(posX, posY, tank.getX(), tank.getY()) < MIN_SPAWN_DISTANCE) {
+                free = false;
             }
         }
         for (PowerUp powerUp : match.getPowerUps()) {
-            if (distance(x, y, powerUp.getX(), powerUp.getY()) < MIN_SPAWN_DISTANCE) {
-                return false;
+            if (distance(posX, posY, powerUp.getX(), powerUp.getY()) < MIN_SPAWN_DISTANCE) {
+                free = false;
             }
         }
-        return true;
+        return free;
     }
 
     /**
-     * Main flow steps 2-3. Alt flow: the tank already holds a power-up -> the new one replaces it.
+     * Gives a power-up to any living tank that touches one (main flow steps 2-3).
+     * If the tank already holds a power-up, the new one replaces it (alternative flow).
      *
+     * @param match the current match
+     * @param tanks both tanks
      * @return index (0 = Player 1, 1 = Player 2) of the last player who collected one, or -1
      */
     private int checkCollection(Match match, List<Tank> tanks) {
@@ -180,7 +211,14 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
         return collectedBy;
     }
 
-    /** Main flow step 4: what the map and the HUD should show. */
+    /**
+     * Builds what the map and the HUD should show (main flow step 4).
+     *
+     * @param match the current match
+     * @param tanks both tanks
+     * @param collectedBy index of the player who collected a power-up this tick, or -1
+     * @return the output data for the presenter
+     */
     private CollectPowerUpOutputData buildOutputData(Match match, List<Tank> tanks, int collectedBy) {
         final List<CollectPowerUpOutputData.MapItem> items = new ArrayList<>();
         for (PowerUp powerUp : match.getPowerUps()) {
@@ -192,19 +230,26 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
         final List<List<double[]>> aimPaths = new ArrayList<>();
         for (Tank tank : tanks) {
             final PowerUp held = gameState.getActivePowerUp(tank);
-            active.add(held == null ? "" : held.getType().name());
-            remaining.add(held == null ? 0 : held.getDuration());
-            if (held != null && tank.isAlive() && !match.isRoundOver()) {
-                aimPaths.add(held.getAimPath(tank, match.getMaze()));
+            if (held == null) {
+                active.add("");
+                remaining.add(0);
+                aimPaths.add(List.of());
             }
             else {
-                aimPaths.add(List.of());
+                active.add(held.getType().name());
+                remaining.add(held.getDuration());
+                if (tank.isAlive() && !match.isRoundOver()) {
+                    aimPaths.add(held.getAimPath(tank, match.getMaze()));
+                }
+                else {
+                    aimPaths.add(List.of());
+                }
             }
         }
         return new CollectPowerUpOutputData(items, active, remaining, aimPaths, collectedBy);
     }
 
-    private static double distance(double x1, double y1, double x2, double y2) {
-        return Math.hypot(x1 - x2, y1 - y2);
+    private static double distance(double fromX, double fromY, double toX, double toY) {
+        return Math.hypot(fromX - toX, fromY - toY);
     }
 }
