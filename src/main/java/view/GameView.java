@@ -1,7 +1,5 @@
 package view;
 
-import javax.swing.JPanel;
-import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -15,6 +13,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import javax.swing.JPanel;
+import javax.swing.Timer;
 
 /**
  * The in-game screen. It owns the game loop but no game rules: each use case plugs in
@@ -30,8 +31,9 @@ public class GameView extends JPanel {
     public static final int WIDTH = 800;
     public static final int HEIGHT = 600;
     private static final int TICK_MS = 16;
+    private static final Color BACKGROUND = new Color(0xE6E6E6);
 
-    private final Timer timer = new Timer(TICK_MS, e -> tick());
+    private final Timer timer = new Timer(TICK_MS, event -> tick());
     private final Set<Integer> pressedKeys = new HashSet<>();
     private final List<Runnable> tickActions = new ArrayList<>();
     private final Map<GameLayer, List<GameLayerPainter>> painters = new EnumMap<>(GameLayer.class);
@@ -40,7 +42,7 @@ public class GameView extends JPanel {
 
     public GameView() {
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
-        setBackground(new Color(230, 230, 230));
+        setBackground(BACKGROUND);
         setFocusable(true);
         for (GameLayer layer : GameLayer.values()) {
             painters.put(layer, new ArrayList<>());
@@ -51,9 +53,10 @@ public class GameView extends JPanel {
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
                     backAction.run();
-                    return;
                 }
-                pressedKeys.add(e.getKeyCode());
+                else {
+                    pressedKeys.add(e.getKeyCode());
+                }
             }
 
             @Override
@@ -71,16 +74,26 @@ public class GameView extends JPanel {
         requestFocusInWindow();
     }
 
+    /** Stops the game loop. */
     public void stop() {
         timer.stop();
     }
 
-    /** Adds work to run every tick, after the actions added before it. */
+    /**
+     * Adds work to run every tick, after the actions added before it.
+     *
+     * @param action the work to run
+     */
     public void addTickAction(Runnable action) {
         tickActions.add(action);
     }
 
-    /** Adds a painter to a layer. Layers are drawn back to front: MAZE, ITEMS, TANKS, OVERLAY. */
+    /**
+     * Adds a painter to a layer. Layers are drawn back to front: MAZE, ITEMS, TANKS, OVERLAY.
+     *
+     * @param layer   the layer to draw on
+     * @param painter what to draw
+     */
     public void addPainter(GameLayer layer, GameLayerPainter painter) {
         painters.get(layer).add(painter);
     }
@@ -89,12 +102,20 @@ public class GameView extends JPanel {
         this.backAction = backAction;
     }
 
-    /** Key codes currently held down, for building a tick's input data. */
+    /**
+     * Key codes currently held down, for building a tick's input data.
+     *
+     * @return a copy of the held key codes
+     */
     public Set<Integer> getPressedKeys() {
         return new HashSet<>(pressedKeys);
     }
 
-    /** Ticks since start() was last called. */
+    /**
+     * Ticks since start() was last called.
+     *
+     * @return the tick count
+     */
     public long getTickCount() {
         return tickCount;
     }
@@ -111,19 +132,24 @@ public class GameView extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        Graphics2D g2 = (Graphics2D) g;
+        final Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         paintLayers(g2);
     }
 
-    /** Runs every painter, back layer first, each on its own copy of the graphics. */
+    /**
+     * Runs every painter, back layer first, each on its own copy of the graphics.
+     *
+     * @param g the graphics context to draw on
+     */
     void paintLayers(Graphics2D g) {
         for (GameLayer layer : GameLayer.values()) {
             for (GameLayerPainter painter : painters.get(layer)) {
-                Graphics2D copy = (Graphics2D) g.create();
+                final Graphics2D copy = (Graphics2D) g.create();
                 try {
                     painter.paint(copy);
-                } finally {
+                }
+                finally {
                     copy.dispose();
                 }
             }

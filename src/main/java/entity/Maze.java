@@ -22,17 +22,32 @@ public class Maze {
         this.walls = new ArrayList<>(walls);
     }
 
-    /** Whether a circle at this position would overlap any wall. */
+    /**
+     * Whether a circle at this position would overlap any wall.
+     *
+     * @param x      the circle's centre x (pixels)
+     * @param y      the circle's centre y (pixels)
+     * @param radius the circle's radius (pixels)
+     * @return true if any wall overlaps the circle
+     */
     public boolean blocksCircle(double x, double y, double radius) {
+        boolean blocked = false;
         for (Wall wall : walls) {
             if (wall.intersectsCircle(x, y, radius)) {
-                return true;
+                blocked = true;
+                break;
             }
         }
-        return false;
+        return blocked;
     }
 
-    /** Whether a point lies inside the maze area (e.g. a wall-piercing bullet has not left it). */
+    /**
+     * Whether a point lies inside the maze area (e.g. a wall-piercing bullet has not left it).
+     *
+     * @param x the point's x (pixels)
+     * @param y the point's y (pixels)
+     * @return true if the point is inside the maze
+     */
     public boolean contains(double x, double y) {
         return x >= 0 && y >= 0 && x <= getWidth() && y <= getHeight();
     }

@@ -1,12 +1,12 @@
 package use_case.control_tank;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import entity.Bullet;
 import entity.Match;
 import entity.Maze;
 import entity.Tank;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Control Tank (UC3): runs one game tick. The rules live in the entities; this class only
@@ -35,9 +35,12 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
     @Override
     public void execute(ControlTankInputData inputData) {
         final Match match = dataAccess.getCurrentMatch();
-        if (match == null || match.isRoundOver()) {
-            return;
+        if (match != null && !match.isRoundOver()) {
+            runTick(match, inputData);
         }
+    }
+
+    private void runTick(Match match, ControlTankInputData inputData) {
         final List<Tank> tanks = List.of(match.getTank1(), match.getTank2());
         final boolean bothAlive = match.getTank1().isAlive() && match.getTank2().isAlive();
 
@@ -53,7 +56,8 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
         // kill on the very first tick of a new round is reported too.
         if (bothAlive && outputData.isRoundOver()) {
             presenter.prepareRoundOverView(outputData);
-        } else {
+        }
+        else {
             presenter.prepareTickView(outputData);
         }
     }
@@ -74,15 +78,19 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
      * Weapons create bullets at the tank's centre. Moving them to the barrel tip with normal
      * steps means a barrel touching a wall makes the bullet bounce instead of starting inside
      * the wall, and a shot fired point-blank still hits the tank in front.
+     *
+     * @param bullet       the new bullet, at the tank's centre
+     * @param barrelLength how far the barrel tip is from the centre
+     * @param tanks        both tanks, checked for hits after every step
+     * @param maze         the maze the bullet bounces in
      */
     private static void launch(Bullet bullet, double barrelLength, List<Tank> tanks, Maze maze) {
         final double speed = Math.hypot(bullet.getVelocityX(), bullet.getVelocityY());
-        if (speed == 0) {
-            return;
-        }
-        final int steps = (int) Math.ceil(barrelLength / speed);
-        for (int step = 0; step < steps && !bullet.isExpired() && bullet.getStepsPerTick() > 0; step++) {
-            step(bullet, tanks, maze);
+        if (speed > 0) {
+            final int steps = (int) Math.ceil(barrelLength / speed);
+            for (int step = 0; step < steps && !bullet.isExpired() && bullet.getStepsPerTick() > 0; step++) {
+                step(bullet, tanks, maze);
+            }
         }
     }
 
@@ -99,6 +107,10 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
     /**
      * Moves a bullet step by step so a fast bullet can't skip over a tank. The step count is
      * read again every step: a laser beam that stops on a tank asks for no more steps.
+     *
+     * @param bullet the bullet to move
+     * @param tanks  both tanks, checked for hits after every step
+     * @param maze   the maze the bullet bounces in
      */
     private static void moveBullet(Bullet bullet, List<Tank> tanks, Maze maze) {
         for (int step = 0; step < bullet.getStepsPerTick() && !bullet.isExpired(); step++) {
@@ -107,7 +119,13 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
         bullet.age();
     }
 
-    /** One step of a bullet, then a hit check against each tank. */
+    /**
+     * One step of a bullet, then a hit check against each tank.
+     *
+     * @param bullet the bullet to move
+     * @param tanks  both tanks
+     * @param maze   the maze the bullet bounces in
+     */
     private static void step(Bullet bullet, List<Tank> tanks, Maze maze) {
         bullet.update(maze);
         for (Tank tank : tanks) {
@@ -119,16 +137,20 @@ public class ControlTankInteractor implements ControlTankInputBoundary {
     }
 
     private static int winner(Tank tank1, Tank tank2) {
+        final int winner;
         if (tank1.isAlive() && tank2.isAlive()) {
-            return Match.NO_WINNER;
+            winner = Match.NO_WINNER;
         }
-        if (tank1.isAlive()) {
-            return Match.PLAYER_1;
+        else if (tank1.isAlive()) {
+            winner = Match.PLAYER_1;
         }
-        if (tank2.isAlive()) {
-            return Match.PLAYER_2;
+        else if (tank2.isAlive()) {
+            winner = Match.PLAYER_2;
         }
-        return Match.DRAW;
+        else {
+            winner = Match.DRAW;
+        }
+        return winner;
     }
 
     private static ControlTankOutputData toOutputData(Match match, List<Tank> tanks) {

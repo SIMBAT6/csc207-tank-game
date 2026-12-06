@@ -1,9 +1,9 @@
 package interface_adapter.control_tank;
 
+import java.util.Set;
+
 import use_case.control_tank.ControlTankInputBoundary;
 import use_case.control_tank.ControlTankInputData;
-
-import java.util.Set;
 
 /**
  * Called by the game screen every tick with the keys held down.
@@ -20,6 +20,11 @@ public final class ControlTankController {
         this.player2Keys = player2Keys;
     }
 
+    /**
+     * Runs one tick with the keys held down.
+     *
+     * @param pressedKeys the key codes held down this tick
+     */
     public void execute(Set<Integer> pressedKeys) {
         interactor.execute(new ControlTankInputData(
                 player1Keys.toCommand(pressedKeys), player2Keys.toCommand(pressedKeys)));

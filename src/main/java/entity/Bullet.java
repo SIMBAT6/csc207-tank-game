@@ -39,7 +39,14 @@ public class Bullet {
     }
 
     /**
-     * @param lifetime how many ticks the bullet lasts
+     * Creates a bullet that lasts a given number of ticks; special bullets (power-ups) use this.
+     *
+     * @param ownerId   the id of the tank that fired it
+     * @param x         starting x position (pixels)
+     * @param y         starting y position (pixels)
+     * @param velocityX distance moved along x in one step
+     * @param velocityY distance moved along y in one step
+     * @param lifetime  how many ticks the bullet lasts
      */
     protected Bullet(int ownerId, double x, double y, double velocityX, double velocityY, int lifetime) {
         this.ownerId = ownerId;
@@ -54,6 +61,8 @@ public class Bullet {
      * Moves one step. Each axis moves separately: if moving along an axis hits a wall,
      * the bullet stays put on that axis and reverses its velocity there (a bounce).
      * A bullet that ends up outside the maze expires.
+     *
+     * @param maze the maze whose walls the bullet bounces off
      */
     public void update(Maze maze) {
         x += velocityX;
@@ -77,21 +86,27 @@ public class Bullet {
         lifetime--;
     }
 
+    /**
+     * Whether this bullet touches a tank it can hit: a live tank, and not its own tank until it has
+     * travelled ARMING_DISTANCE.
+     *
+     * @param tank the tank to check
+     * @return true if the bullet hits the tank
+     */
     public boolean hits(Tank tank) {
-        if (!tank.isAlive() || isExpired()) {
-            return false;
-        }
-        boolean stillLeavingOwner = tank.getId() == ownerId && distanceTravelled < ARMING_DISTANCE;
-        if (stillLeavingOwner) {
-            return false;
-        }
-        double dx = tank.getX() - x;
-        double dy = tank.getY() - y;
-        double reach = tank.getRadius() + getRadius();
-        return dx * dx + dy * dy < reach * reach;
+        final boolean stillLeavingOwner = tank.getId() == ownerId && distanceTravelled < ARMING_DISTANCE;
+        final double dx = tank.getX() - x;
+        final double dy = tank.getY() - y;
+        final double reach = tank.getRadius() + getRadius();
+        return tank.isAlive() && !isExpired() && !stillLeavingOwner && dx * dx + dy * dy < reach * reach;
     }
 
-    /** Whether the bullet at its current position counts as hitting a wall. Override to pierce walls. */
+    /**
+     * Whether the bullet at its current position counts as hitting a wall. Override to pierce walls.
+     *
+     * @param maze the maze to check against
+     * @return true if the bullet overlaps a wall
+     */
     protected boolean hitsWall(Maze maze) {
         return maze.blocksCircle(x, y, getRadius());
     }
@@ -105,7 +120,11 @@ public class Bullet {
         return DEFAULT_RADIUS;
     }
 
-    /** How many steps the bullet moves each tick. Override for faster projectiles. */
+    /**
+     * How many steps the bullet moves each tick. Override for faster projectiles.
+     *
+     * @return the number of steps per tick
+     */
     public int getStepsPerTick() {
         return 1;
     }
@@ -113,6 +132,8 @@ public class Bullet {
     /**
      * The points to draw: just the current position for a bullet; a beam overrides this
      * to return its whole path.
+     *
+     * @return the points as {x, y} pairs
      */
     public List<double[]> getPath() {
         return List.of(new double[] {x, y});

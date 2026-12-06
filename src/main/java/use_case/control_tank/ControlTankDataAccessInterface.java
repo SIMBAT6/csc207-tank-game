@@ -7,6 +7,10 @@ import entity.Match;
  */
 public interface ControlTankDataAccessInterface {
 
-    /** @return the match being played, or null before a match has started. */
+    /**
+     * Returns the match being played.
+     *
+     * @return the match being played, or null before a match has started
+     */
     Match getCurrentMatch();
 }

@@ -19,12 +19,17 @@ public class Wall {
     /**
      * Whether a circle overlaps this wall. Finds the point of the wall closest to the
      * circle's centre and checks if it lies strictly inside the circle.
+     *
+     * @param centerX the circle's centre x (pixels)
+     * @param centerY the circle's centre y (pixels)
+     * @param radius  the circle's radius (pixels)
+     * @return true if the circle overlaps the wall
      */
     public boolean intersectsCircle(double centerX, double centerY, double radius) {
-        double nearestX = Math.max(x, Math.min(centerX, x + width));
-        double nearestY = Math.max(y, Math.min(centerY, y + height));
-        double dx = centerX - nearestX;
-        double dy = centerY - nearestY;
+        final double nearestX = Math.max(x, Math.min(centerX, x + width));
+        final double nearestY = Math.max(y, Math.min(centerY, y + height));
+        final double dx = centerX - nearestX;
+        final double dy = centerY - nearestY;
         return dx * dx + dy * dy < radius * radius;
     }
 
