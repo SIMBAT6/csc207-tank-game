@@ -241,6 +241,17 @@ Player 2 — arrow keys to drive, `M` to fire · `Esc` — back to the menu.
 
 ## Development Notes
 
+### Code style (Checkstyle)
+
+We check style with the course's **207 Checks** configuration, [`mystyle.xml`](mystyle.xml) (copied from the course's
+NoteApplication sample).
+
+- **IntelliJ:** install the **CheckStyle-IDEA** plugin → *Settings → Tools → Checkstyle* → add `mystyle.xml` as a
+  configuration ("207 Checks") and make it active → open the **CheckStyle** tool window → *Check Project*.
+- **Maven:** `mvn checkstyle:check` prints every warning (it reports only and never fails the build).
+
+Before opening a PR, run Checkstyle on the files you changed and fix the warnings in them.
+
 - Diagrams are written in PlantUML and stored in [`docs/diagrams`](docs/diagrams).
 - Package structure follows Clean Architecture: `entity`, `use_case`, `interface_adapter`, `data_access`, `view`, `app`.
 
