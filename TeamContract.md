@@ -44,7 +44,7 @@ This contract sets out shared expectations and commitments for how our team will
 
 * Decisions inside one use case are made by its lead, after listening to anyone affected.
 * Decisions that affect the whole project (the game design, shared code, the API, deadlines) are made by majority
-  vote of all five members; we try to reach agreement first. **TODO: confirm as a team.**
+  vote of all five members; we try to reach agreement first.
 
 ---
 ## Conflict resolution
