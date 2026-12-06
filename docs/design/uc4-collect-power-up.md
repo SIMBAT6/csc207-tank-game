@@ -59,7 +59,7 @@ shield), creating the match and starting rounds (UC2), scores (UC5).
 | `removeFrom` returns `boolean`, `getAimPath` is a `PowerUp` method | The interactor never checks which power-up it has (no `instanceof`), so a new power-up needs no interactor change. |
 | `PowerUpFactory` (Factory pattern) | The only class that knows the concrete types. A new power-up = one subclass + one `case` (Open/Closed). |
 | Active power-ups are kept by the data access object, not on `Tank` | `Tank` stays UC3's; the map is keyed by tank object, so a new round's tanks start with nothing. |
-| The interactor finds empty cells itself (cell centre not inside a wall) | `Maze.getRandomEmptyCell()` is still a UC2 TODO; this keeps UC4 independent of it. |
+| The interactor finds empty cells itself (cell centre not inside a wall) | `Maze` only knows walls, and finding free spots is UC4's job, so UC4 needs nothing from UC2 for it. |
 
 ## Hand-off to other use cases
 
