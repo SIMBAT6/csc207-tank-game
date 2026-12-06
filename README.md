@@ -1,4 +1,4 @@
-# Ricochet Tanks *(working title)*
+# Ricochet Tanks
 
 CSC207 Fall 2026 Final Project
 
@@ -51,7 +51,7 @@ round, the result is **recorded** to their account through an external API, and 
 
 ### MVP
 
-#### UC1: Log In / Sign Up — *Lead: TODO Member 1*
+#### UC1: Log In / Sign Up — *Lead: Jinghan Cao*
 **Main Flow:**
 1. From the start screen, a player enters a username and password and clicks **Log In**.
 2. The login interactor checks the password against the saved account.
@@ -118,7 +118,7 @@ Laser (beam that bounces across the maze in one tick, with a dashed aim line whi
 Design notes: [`docs/design/uc4-collect-power-up.md`](docs/design/uc4-collect-power-up.md) ·
 class diagram: [`docs/diagrams/uc4-collect-power-up-class.puml`](docs/diagrams/uc4-collect-power-up-class.puml)
 
-#### UC5: End Round & View Leaderboard — *Lead: Even*
+#### UC5: End Round & View Leaderboard — *Lead: Even Ng*
 **Main Flow:**
 1. A tank is destroyed during a round.
 2. The system awards a point to the surviving player and shows the updated scores.

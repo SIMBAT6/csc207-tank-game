@@ -27,11 +27,11 @@ This contract sets out shared expectations and commitments for how our team will
 ### Working on the Project
 
 * **Use case leads:** each member leads one MVP use case and is the main reviewer for changes to it:
-  - UC1 Log In / Sign Up: **TODO Member 1**
+  - UC1 Log In / Sign Up: Jinghan Cao
   - UC2 Start Match: Weibo Yu
   - UC3 Control Tank: Simba Tao
   - UC4 Collect Power-Up: Seojin Ahn
-  - UC5 End Round & View Leaderboard: Even
+  - UC5 End Round & View Leaderboard: Even Ng
 * **Branches and pull requests:** `main` is protected. All work happens on feature branches and is merged through a
   pull request with at least one approving review from another member.
 * **Quality:** a pull request keeps all tests passing, adds tests for new behaviour, follows Clean Architecture and
