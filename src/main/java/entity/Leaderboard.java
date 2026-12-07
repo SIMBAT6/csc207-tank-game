@@ -21,7 +21,11 @@ public class Leaderboard {
         ranking.sort(RANKING);
     }
 
-    /** The players from best to worst. The returned list is a copy. */
+    /**
+     * The players from best to worst.
+     *
+     * @return the ranking (a copy)
+     */
     public List<Player> getRanking() {
         return new ArrayList<>(ranking);
     }

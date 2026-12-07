@@ -10,7 +10,11 @@ public class LeaderboardState {
     private List<String[]> rows = new ArrayList<>();
     private String errorMessage;
 
-    /** Table rows from rank 1 down; each row is {rank, username, wins, losses}. */
+    /**
+     * The table's rows.
+     *
+     * @return rows from rank 1 down; each row is {rank, username, wins, losses}
+     */
     public List<String[]> getRows() {
         return new ArrayList<>(rows);
     }
@@ -19,7 +23,11 @@ public class LeaderboardState {
         this.rows = new ArrayList<>(rows);
     }
 
-    /** Why the leaderboard could not be loaded, or null. */
+    /**
+     * Why the leaderboard could not be loaded.
+     *
+     * @return the error message, or null
+     */
     public String getErrorMessage() {
         return errorMessage;
     }

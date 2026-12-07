@@ -1,16 +1,17 @@
 package view;
 
-import interface_adapter.end_round.EndRoundState;
-import interface_adapter.end_round.EndRoundViewModel;
-
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+
+import interface_adapter.end_round.EndRoundState;
+import interface_adapter.end_round.EndRoundViewModel;
 
 /**
  * Draws the score bar and the round-over banner on top of the game screen (UC5).
@@ -21,6 +22,16 @@ import java.beans.PropertyChangeListener;
 public class RoundResultOverlay implements PropertyChangeListener {
     public static final int ROUND_DELAY_MS = 2500;
 
+    private static final float SCORE_FONT_SIZE = 18f;
+    private static final float BANNER_FONT_SIZE = 32f;
+    private static final float SMALL_FONT_SIZE = 14f;
+    private static final int SCORE_BASELINE_Y = 24;
+    private static final int WARNING_BASELINE_Y = 44;
+    private static final Color WARNING_COLOR = new Color(255, 200, 80);
+    private static final Color BANNER_BACKGROUND = new Color(0, 0, 0, 170);
+    private static final int BANNER_HALF_HEIGHT = 60;
+    private static final int HINT_OFFSET_Y = 48;
+
     private final EndRoundViewModel viewModel;
     private final Timer nextRoundTimer;
     private Runnable nextRoundAction = () -> { };
@@ -29,14 +40,18 @@ public class RoundResultOverlay implements PropertyChangeListener {
     public RoundResultOverlay(EndRoundViewModel viewModel) {
         this.viewModel = viewModel;
         viewModel.addPropertyChangeListener(this);
-        nextRoundTimer = new Timer(ROUND_DELAY_MS, e -> {
+        nextRoundTimer = new Timer(ROUND_DELAY_MS, event -> {
             showBanner = false;
             nextRoundAction.run();
         });
         nextRoundTimer.setRepeats(false);
     }
 
-    /** What to run when the delay after a round is over (Start Match's next round, UC2). */
+    /**
+     * Sets what to run when the delay after a round is over.
+     *
+     * @param nextRoundAction starts the next round (Start Match, UC2)
+     */
     public void setNextRoundAction(Runnable nextRoundAction) {
         this.nextRoundAction = nextRoundAction;
     }
@@ -44,17 +59,16 @@ public class RoundResultOverlay implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         // End Round runs on a background thread (it calls the account API); Swing work goes to the event thread.
-        if (EndRoundViewModel.WARNING.equals(evt.getPropertyName())) {
-            // Only the warning changed; paint reads it every frame, and the banner and timer stay as they are.
-            return;
+        // When only the warning changed, paint reads it every frame, and the banner and timer stay as they are.
+        if (!EndRoundViewModel.WARNING.equals(evt.getPropertyName())) {
+            SwingUtilities.invokeLater(() -> {
+                final EndRoundState state = viewModel.getState();
+                showBanner = state.getBanner() != null;
+                if (showBanner && !state.isMatchOver()) {
+                    nextRoundTimer.restart();
+                }
+            });
         }
-        SwingUtilities.invokeLater(() -> {
-            final EndRoundState state = viewModel.getState();
-            showBanner = state.getBanner() != null;
-            if (showBanner && !state.isMatchOver()) {
-                nextRoundTimer.restart();
-            }
-        });
     }
 
     /** Clears the score and banner for a new match. */
@@ -64,40 +78,50 @@ public class RoundResultOverlay implements PropertyChangeListener {
         viewModel.setState(new EndRoundState());
     }
 
-    /** Draws the score bar and, after a round, the banner. */
-    public void paint(Graphics2D g, int width, int height) {
+    /**
+     * Draws the score bar and, after a round, the banner.
+     *
+     * @param graphics where to draw
+     * @param width    the game screen's width
+     * @param height   the game screen's height
+     */
+    public void paint(Graphics2D graphics, int width, int height) {
         final EndRoundState state = viewModel.getState();
 
-        g.setFont(g.getFont().deriveFont(Font.BOLD, 18f));
+        graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, SCORE_FONT_SIZE));
         // Bright white so it stands out on the dark maze floor.
-        g.setColor(Color.WHITE);
-        drawCentered(g, "P1  " + state.getScore1() + " : " + state.getScore2() + "  P2", width, 24);
+        graphics.setColor(Color.WHITE);
+        drawCentered(graphics, "P1  " + state.getScore1() + " : " + state.getScore2() + "  P2", width,
+                SCORE_BASELINE_Y);
         // Under the score bar, not the banner: saving finishes after the result is shown, maybe after the banner.
         if (state.getWarning() != null) {
-            g.setFont(g.getFont().deriveFont(Font.PLAIN, 14f));
-            g.setColor(new Color(255, 200, 80));
-            drawCentered(g, state.getWarning(), width, 44);
+            graphics.setFont(graphics.getFont().deriveFont(Font.PLAIN, SMALL_FONT_SIZE));
+            graphics.setColor(WARNING_COLOR);
+            drawCentered(graphics, state.getWarning(), width, WARNING_BASELINE_Y);
         }
 
-        if (!showBanner) {
-            return;
-        }
-        g.setColor(new Color(0, 0, 0, 170));
-        g.fillRect(0, height / 2 - 60, width, 120);
-
-        g.setColor(Color.WHITE);
-        g.setFont(g.getFont().deriveFont(Font.BOLD, 32f));
-        drawCentered(g, state.getBanner(), width, height / 2);
-
-        g.setFont(g.getFont().deriveFont(Font.PLAIN, 14f));
-        if (state.isMatchOver()) {
-            g.setColor(Color.LIGHT_GRAY);
-            drawCentered(g, "Press Esc to return to the menu", width, height / 2 + 48);
+        if (showBanner) {
+            paintBanner(graphics, state, width, height);
         }
     }
 
-    private static void drawCentered(Graphics2D g, String text, int width, int baselineY) {
-        final FontMetrics metrics = g.getFontMetrics();
-        g.drawString(text, (width - metrics.stringWidth(text)) / 2, baselineY);
+    private static void paintBanner(Graphics2D graphics, EndRoundState state, int width, int height) {
+        graphics.setColor(BANNER_BACKGROUND);
+        graphics.fillRect(0, height / 2 - BANNER_HALF_HEIGHT, width, BANNER_HALF_HEIGHT * 2);
+
+        graphics.setColor(Color.WHITE);
+        graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, BANNER_FONT_SIZE));
+        drawCentered(graphics, state.getBanner(), width, height / 2);
+
+        graphics.setFont(graphics.getFont().deriveFont(Font.PLAIN, SMALL_FONT_SIZE));
+        if (state.isMatchOver()) {
+            graphics.setColor(Color.LIGHT_GRAY);
+            drawCentered(graphics, "Press Esc to return to the menu", width, height / 2 + HINT_OFFSET_Y);
+        }
+    }
+
+    private static void drawCentered(Graphics2D graphics, String text, int width, int baselineY) {
+        final FontMetrics metrics = graphics.getFontMetrics();
+        graphics.drawString(text, (width - metrics.stringWidth(text)) / 2, baselineY);
     }
 }

@@ -1,10 +1,10 @@
 package interface_adapter.view_leaderboard;
 
-import use_case.view_leaderboard.ViewLeaderboardOutputBoundary;
-import use_case.view_leaderboard.ViewLeaderboardOutputData;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import use_case.view_leaderboard.ViewLeaderboardOutputBoundary;
+import use_case.view_leaderboard.ViewLeaderboardOutputData;
 
 /**
  * Fills the leaderboard screen. (The screen is already showing "Loading..." while the API is called.)

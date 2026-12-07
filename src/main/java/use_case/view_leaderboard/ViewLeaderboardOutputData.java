@@ -13,7 +13,11 @@ public class ViewLeaderboardOutputData {
         this.rows = new ArrayList<>(rows);
     }
 
-    /** Rows from rank 1 down. */
+    /**
+     * The leaderboard's rows.
+     *
+     * @return the rows from rank 1 down (a copy)
+     */
     public List<Row> getRows() {
         return new ArrayList<>(rows);
     }
