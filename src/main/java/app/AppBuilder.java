@@ -1,9 +1,22 @@
 package app;
 
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.nio.file.Path;
+import java.util.Random;
+import java.util.concurrent.ExecutionException;
+import java.util.function.IntConsumer;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.SwingWorker;
+
 import data_access.DBPlayerStatsDataAccessObject;
 import data_access.FileUserDataAccessObject;
-import data_access.InMemoryGameSettingsDataAccessObject;
 import data_access.InMemoryCurrentPlayerDataAccessObject;
+import data_access.InMemoryGameSettingsDataAccessObject;
+import data_access.InMemoryMatchDataAccessObject;
+import entity.Match;
 import entity.PowerUpFactory;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.collect_power_up.CollectPowerUpController;
@@ -22,6 +35,8 @@ import interface_adapter.end_round.EndRoundViewModel;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.start_match.StartMatchController;
+import interface_adapter.start_match.StartMatchPresenter;
 import interface_adapter.view_leaderboard.LeaderboardViewModel;
 import interface_adapter.view_leaderboard.ViewLeaderboardController;
 import interface_adapter.view_leaderboard.ViewLeaderboardPresenter;
@@ -31,6 +46,7 @@ import use_case.customize_game.CustomizeGameInteractor;
 import use_case.end_round.EndRoundInteractor;
 import use_case.login.LoginInteractor;
 import use_case.session.CurrentPlayerDataAccessInterface;
+import use_case.start_match.StartMatchInteractor;
 import use_case.view_leaderboard.ViewLeaderboardInteractor;
 import view.ControlTankPainter;
 import view.CustomGameView;
@@ -39,25 +55,10 @@ import view.GameView;
 import view.LeaderboardView;
 import view.LoginView;
 import view.MainMenuView;
+import view.MazePainter;
 import view.PowerUpPainter;
 import view.RoundResultOverlay;
 import view.ViewManager;
-import entity.Match;
-import interface_adapter.start_match.StartMatchController;
-import interface_adapter.start_match.StartMatchPresenter;
-import use_case.start_match.StartMatchInteractor;
-import view.MazePainter;
-import data_access.InMemoryMatchDataAccessObject;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.SwingWorker;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.nio.file.Path;
-import java.util.Random;
-import java.util.concurrent.ExecutionException;
-import java.util.function.IntConsumer;
 
 /**
  * Builds the application: creates each view and wires it to its use case.
@@ -70,7 +71,7 @@ import java.util.function.IntConsumer;
  *     CollectPowerUpController controller = new CollectPowerUpController(
  *             new CollectPowerUpInteractor(matchDataAccessObject, new CollectPowerUpPresenter(viewModel), ...));
  *     gameView.addTickAction(() -> controller.execute(gameView.getTickCount()));
- *     gameView.addPainter(GameLayer.ITEMS, g -> powerUpPainter.paint(g, viewModel.getState()));
+ *     gameView.addPainter(GameLayer.ITEMS, graphics -> powerUpPainter.paint(graphics, viewModel.getState()));
  *     return this;
  * }
  * </pre>
@@ -78,6 +79,9 @@ import java.util.function.IntConsumer;
  * must be added before Collect Power-Up (UC4).
  */
 public class AppBuilder {
+    /** Distance of the "Esc: back to menu" hint from the left and bottom edges of the game screen (pixels). */
+    private static final int HINT_MARGIN = 10;
+
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();
     private final ViewManagerModel viewManagerModel = new ViewManagerModel();
@@ -98,24 +102,33 @@ public class AppBuilder {
      */
     private IntConsumer roundOverAction = winner -> { };
 
-
-
     private MainMenuView mainMenuView;
     private GameView gameView;
     private LeaderboardViewModel leaderboardViewModel;
     private LeaderboardView leaderboardView;
 
+    /** Creates the screen switcher; the screens are added by the addX methods. */
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
         new ViewManager(cardPanel, cardLayout, viewManagerModel);
     }
 
+    /**
+     * Adds the main menu, the first screen. Call this before the other addX methods.
+     *
+     * @return this builder
+     */
     public AppBuilder addMainMenuView() {
         mainMenuView = new MainMenuView();
         cardPanel.add(mainMenuView, MainMenuView.VIEW_NAME);
         return this;
     }
 
+    /**
+     * Adds the game screen that the use cases on it draw on and run every tick.
+     *
+     * @return this builder
+     */
     public AppBuilder addGameView() {
         gameView = new GameView();
         cardPanel.add(gameView, GameView.VIEW_NAME);
@@ -123,20 +136,26 @@ public class AppBuilder {
     }
 
     private void wireLogin() {
-        Path accountsFile = Path.of(System.getProperty("user.home"),
+        final Path accountsFile = Path.of(System.getProperty("user.home"),
                 ".ricochet-tanks", "accounts.properties");
-        LoginViewModel loginModel = new LoginViewModel();
-        LoginInteractor loginInteractor = new LoginInteractor(
+        final LoginViewModel loginModel = new LoginViewModel();
+        final LoginInteractor loginInteractor = new LoginInteractor(
                 new FileUserDataAccessObject(accountsFile), currentPlayers,
                 new LoginPresenter(loginModel));
-        LoginView loginView = new LoginView(new LoginController(loginInteractor),
+        final LoginView loginView = new LoginView(new LoginController(loginInteractor),
                 loginModel, () -> switchTo(MainMenuView.VIEW_NAME));
         cardPanel.add(loginView, loginModel.getViewName());
         mainMenuView.setLoginAction(() -> switchTo(loginModel.getViewName()));
-        loginModel.addPropertyChangeListener(event -> mainMenuView.showPlayers(
-                loginModel.getState().getPlayer1Name(), loginModel.getState().getPlayer2Name()));
+        loginModel.addPropertyChangeListener(event -> {
+            mainMenuView.showPlayers(loginModel.getState().getPlayer1Name(), loginModel.getState().getPlayer2Name());
+        });
     }
 
+    /**
+     * Adds the leaderboard screen (UC5). Call this before addViewLeaderboardUseCase().
+     *
+     * @return this builder
+     */
     public AppBuilder addLeaderboardView() {
         leaderboardViewModel = new LeaderboardViewModel();
         leaderboardView = new LeaderboardView(leaderboardViewModel);
@@ -144,7 +163,11 @@ public class AppBuilder {
         return this;
     }
 
-    /** View Leaderboard (UC5): main menu button, Refresh and Back on the leaderboard screen. */
+    /**
+     * View Leaderboard (UC5): main menu button, Refresh and Back on the leaderboard screen.
+     *
+     * @return this builder
+     */
     public AppBuilder addViewLeaderboardUseCase() {
         final ViewLeaderboardPresenter presenter = new ViewLeaderboardPresenter(leaderboardViewModel);
         final ViewLeaderboardController controller = new ViewLeaderboardController(
@@ -158,7 +181,11 @@ public class AppBuilder {
         return this;
     }
 
-    /** Customize Game: the Custom button on the main menu opens the custom rules. Call after addMainMenuView(). */
+    /**
+     * Customize Game: the Custom button on the main menu opens the custom rules. Call after addMainMenuView().
+     *
+     * @return this builder
+     */
     public AppBuilder addCustomizeGameUseCase() {
         final CustomizeGameViewModel viewModel = new CustomizeGameViewModel();
         final CustomizeGameController controller = new CustomizeGameController(new CustomizeGameInteractor(
@@ -176,6 +203,8 @@ public class AppBuilder {
     /**
      * Control Tank (UC3): driving, firing, bouncing and hits every tick, drawn on the TANKS layer.
      * Call after addGameView() and before addCollectPowerUpUseCase().
+     *
+     * @return this builder
      */
     public AppBuilder addControlTankUseCase() {
         final ControlTankViewModel viewModel = new ControlTankViewModel();
@@ -192,7 +221,11 @@ public class AppBuilder {
         return this;
     }
 
-    /** Collect Power-Up (UC4): runs every tick after Control Tank (UC3); call after addGameView(). */
+    /**
+     * Collect Power-Up (UC4): runs every tick after Control Tank (UC3); call after addGameView().
+     *
+     * @return this builder
+     */
     public AppBuilder addCollectPowerUpUseCase() {
         final Random random = new Random();
         final PowerUpViewModel viewModel = new PowerUpViewModel();
@@ -210,6 +243,8 @@ public class AppBuilder {
      * End Round (UC5): when Control Tank reports the end of a round, score it, save the results through the
      * account API on a background thread, and show the score bar and round banner on the OVERLAY layer.
      * Call after addGameView() and addControlTankUseCase().
+     *
+     * @return this builder
      */
     public AppBuilder addEndRoundUseCase() {
         final EndRoundViewModel viewModel = new EndRoundViewModel();
@@ -217,7 +252,7 @@ public class AppBuilder {
                 matchDataAccessObject, playerStatsDataAccessObject, new EndRoundPresenter(viewModel)));
         final RoundResultOverlay overlay = new RoundResultOverlay(viewModel);
         overlay.setNextRoundAction(this::startNextRound);
-        gameView.addPainter(GameLayer.OVERLAY, g -> overlay.paint(g, GameView.WIDTH, GameView.HEIGHT));
+        gameView.addPainter(GameLayer.OVERLAY, graphics -> overlay.paint(graphics, GameView.WIDTH, GameView.HEIGHT));
 
         // A new match starts from 0 : 0 with no banner.
         final Match[] shownMatch = {null};
@@ -229,7 +264,19 @@ public class AppBuilder {
             }
         });
 
-        roundOverAction = winner -> new SwingWorker<Void, Void>() {
+        roundOverAction = winner -> endRoundInBackground(controller, winner);
+        return this;
+    }
+
+    /**
+     * Scores the round and saves the results on a background thread, so a slow or offline account API never
+     * freezes the game; a failure is printed, not thrown.
+     *
+     * @param controller the End Round (UC5) controller
+     * @param winner     {@code Match.PLAYER_1}, {@code PLAYER_2} or {@code DRAW}
+     */
+    private static void endRoundInBackground(EndRoundController controller, int winner) {
+        new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
                 controller.execute(winner);
@@ -247,9 +294,14 @@ public class AppBuilder {
                 }
             }
         }.execute();
-        return this;
     }
 
+    /**
+     * Wires Log In (UC1) and Start Match (UC2), and the game screen's way back to the menu, then creates the
+     * window. Call this last.
+     *
+     * @return the window, not shown yet
+     */
     public JFrame build() {
         wireLogin();
         wireStartMatch();
@@ -258,13 +310,13 @@ public class AppBuilder {
             matchDataAccessObject.setCurrentMatch(null);
             switchTo(MainMenuView.VIEW_NAME);
         });
-        gameView.addPainter(GameLayer.OVERLAY, g -> {
+        gameView.addPainter(GameLayer.OVERLAY, graphics -> {
             // Its own colour: the painters before it may leave any colour set.
-            g.setColor(Color.DARK_GRAY);
-            g.drawString("Esc: back to menu", 10, GameView.HEIGHT - 10);
+            graphics.setColor(Color.DARK_GRAY);
+            graphics.drawString("Esc: back to menu", HINT_MARGIN, GameView.HEIGHT - HINT_MARGIN);
         });
 
-        JFrame application = new JFrame("Ricochet Tanks");
+        final JFrame application = new JFrame("Ricochet Tanks");
         application.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         application.setResizable(false);
         application.add(cardPanel);
@@ -274,19 +326,19 @@ public class AppBuilder {
     }
 
     private void wireStartMatch() {
-        StartMatchPresenter presenter = new StartMatchPresenter(match -> {
+        final StartMatchPresenter presenter = new StartMatchPresenter(match -> {
             matchDataAccessObject.setCurrentMatch(match);
             switchTo(GameView.VIEW_NAME);
             gameView.start();
         }, mainMenuView::showStartError);
 
-        StartMatchInteractor interactor =
+        final StartMatchInteractor interactor =
                 new StartMatchInteractor(currentPlayers, gameSettingsDataAccessObject, presenter);
         mainMenuView.setStartMatchController(new StartMatchController(interactor));
 
-        MazePainter painter = new MazePainter();
+        final MazePainter painter = new MazePainter();
         gameView.addPainter(GameLayer.MAZE, graphics -> {
-            Match match = matchDataAccessObject.getCurrentMatch();
+            final Match match = matchDataAccessObject.getCurrentMatch();
             if (match != null) {
                 painter.paint(graphics, match.getMaze());
             }
