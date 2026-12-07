@@ -6,6 +6,7 @@ import java.util.Random;
 
 import entity.Match;
 import entity.Maze;
+import entity.NoPowerUp;
 import entity.PowerUp;
 import entity.PowerUpFactory;
 import entity.Tank;
@@ -21,6 +22,9 @@ import entity.Tank;
  * </ol>
  * When the round ends, every power-up is taken away at once (see {@link #resetForNewRound}),
  * so each round starts with plain tanks, an empty map and an empty HUD.
+ *
+ * <p>A tank with no power-up holds {@link NoPowerUp} (Null Object pattern), so every step below
+ * treats both tanks the same way and never checks for null.</p>
  */
 public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
     /** Spawn attempt every 5 seconds at 60 ticks per second. */
@@ -81,10 +85,7 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
      */
     private void resetForNewRound(Match match, List<Tank> tanks) {
         for (Tank tank : tanks) {
-            final PowerUp held = gameState.getActivePowerUp(tank);
-            if (held != null) {
-                held.removeFrom(tank, match.getMaze());
-            }
+            gameState.getActivePowerUp(tank).removeFrom(tank, match.getMaze());
         }
         gameState.clearActivePowerUps();
         match.getPowerUps().clear();
@@ -101,11 +102,9 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
     private void updateActivePowerUps(List<Tank> tanks, Maze maze) {
         for (Tank tank : tanks) {
             final PowerUp held = gameState.getActivePowerUp(tank);
-            if (held != null) {
-                held.tick();
-                if (held.isExpired(tank) && held.removeFrom(tank, maze)) {
-                    gameState.setActivePowerUp(tank, null);
-                }
+            held.tick();
+            if (held.isExpired(tank) && held.removeFrom(tank, maze)) {
+                gameState.setActivePowerUp(tank, NoPowerUp.INSTANCE);
             }
         }
     }
@@ -196,7 +195,7 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
                 final double reach = tank.getRadius() + POWER_UP_RADIUS;
                 if (distance(tank.getX(), tank.getY(), powerUp.getX(), powerUp.getY()) < reach) {
                     final PowerUp old = gameState.getActivePowerUp(tank);
-                    if (old != null && !old.removeFrom(tank, match.getMaze())) {
+                    if (!old.removeFrom(tank, match.getMaze())) {
                         // A shrunk tank with no room to grow back keeps its power-up for now.
                         break;
                     }
@@ -230,20 +229,13 @@ public class CollectPowerUpInteractor implements CollectPowerUpInputBoundary {
         final List<List<double[]>> aimPaths = new ArrayList<>();
         for (Tank tank : tanks) {
             final PowerUp held = gameState.getActivePowerUp(tank);
-            if (held == null) {
-                active.add("");
-                remaining.add(0);
-                aimPaths.add(List.of());
+            active.add(held.getName());
+            remaining.add(held.getDuration());
+            if (tank.isAlive() && !match.isRoundOver()) {
+                aimPaths.add(held.getAimPath(tank, match.getMaze()));
             }
             else {
-                active.add(held.getType().name());
-                remaining.add(held.getDuration());
-                if (tank.isAlive() && !match.isRoundOver()) {
-                    aimPaths.add(held.getAimPath(tank, match.getMaze()));
-                }
-                else {
-                    aimPaths.add(List.of());
-                }
+                aimPaths.add(List.of());
             }
         }
         return new CollectPowerUpOutputData(items, active, remaining, aimPaths, collectedBy);
