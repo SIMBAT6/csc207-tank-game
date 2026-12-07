@@ -25,15 +25,15 @@ public class Maze {
     /**
      * Whether a circle at this position would overlap any wall.
      *
-     * @param x      the circle's centre x (pixels)
-     * @param y      the circle's centre y (pixels)
-     * @param radius the circle's radius (pixels)
+     * @param centreX the circle's centre x (pixels)
+     * @param centreY the circle's centre y (pixels)
+     * @param radius  the circle's radius (pixels)
      * @return true if any wall overlaps the circle
      */
-    public boolean blocksCircle(double x, double y, double radius) {
+    public boolean blocksCircle(double centreX, double centreY, double radius) {
         boolean blocked = false;
         for (Wall wall : walls) {
-            if (wall.intersectsCircle(x, y, radius)) {
+            if (wall.intersectsCircle(centreX, centreY, radius)) {
                 blocked = true;
                 break;
             }
@@ -44,12 +44,12 @@ public class Maze {
     /**
      * Whether a point lies inside the maze area (e.g. a wall-piercing bullet has not left it).
      *
-     * @param x the point's x (pixels)
-     * @param y the point's y (pixels)
+     * @param pointX the point's x (pixels)
+     * @param pointY the point's y (pixels)
      * @return true if the point is inside the maze
      */
-    public boolean contains(double x, double y) {
-        return x >= 0 && y >= 0 && x <= getWidth() && y <= getHeight();
+    public boolean contains(double pointX, double pointY) {
+        return pointX >= 0 && pointY >= 0 && pointX <= getWidth() && pointY <= getHeight();
     }
 
     public int getWidth() {

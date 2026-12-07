@@ -1,10 +1,10 @@
 package use_case.start_match;
 
+import java.util.Random;
+
 import entity.Maze;
 import entity.SpawnPlan;
 import entity.Tank;
-
-import java.util.Random;
 
 /**
  * Random spawn positions (a Custom rule): each round both tanks start anywhere in the maze, facing any
@@ -30,7 +30,11 @@ final class RandomSpawnPlan implements SpawnPlan {
         return new double[][] {first, second};
     }
 
-    /** A random point where a tank overlaps no wall, and a random angle. */
+    /**
+     * A random point where a tank overlaps no wall, and a random angle.
+     *
+     * @return {x, y, angle}, in pixels and radians
+     */
     private double[] randomSpot() {
         double x;
         double y;

@@ -1,17 +1,23 @@
 package view;
 
-import entity.Maze;
-import entity.Wall;
-
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.List;
+
+import entity.Maze;
+import entity.Wall;
 
 /** Draws the maze on the MAZE layer (UC2): the floor, then the walls as thin lines. */
 public final class MazePainter {
     private static final Color FLOOR = new Color(0x273650);
     private static final Color WALL = new Color(0x9FB3CF);
 
+    /**
+     * Draws the floor under the whole maze, then every wall.
+     *
+     * @param graphics where to draw, in maze coordinates
+     * @param maze     the maze to draw
+     */
     public void paint(Graphics2D graphics, Maze maze) {
         final List<Wall> walls = maze.getWalls();
         // The border walls reach half a wall past the last cell, so the floor covers the walls' full extent.

@@ -11,6 +11,9 @@ import java.util.Map;
 public final class PresetMaps {
     public static final String RANDOM = "random";
 
+    /** The top and bottom border of a map 12 cells wide. */
+    private static final String BORDER_12_WIDE = "+--+--+--+--+--+--+--+--+--+--+--+--+";
+
     private static final List<String> MAP_IDS = List.of(
             "open-yard", "switchback", "broken-ring", "twin-bunkers", "crossroads");
 
@@ -51,7 +54,7 @@ public final class PresetMaps {
             ),
             // 12 x 8, an open arena in the middle behind a ring wall with four doors
             "broken-ring", List.of(
-                    "+--+--+--+--+--+--+--+--+--+--+--+--+",
+                    BORDER_12_WIDE,
                     "| 1|                                |",
                     "+  +  +  +  +  +  +  +  +  +  +  +  +",
                     "|  |           |  |                 |",
@@ -67,11 +70,11 @@ public final class PresetMaps {
                     "|                 |  |           |  |",
                     "+  +  +  +  +  +  +  +  +  +  +  +  +",
                     "|                                | 2|",
-                    "+--+--+--+--+--+--+--+--+--+--+--+--+"
+                    BORDER_12_WIDE
             ),
             // 12 x 8, two small rooms with two doors each
             "twin-bunkers", List.of(
-                    "+--+--+--+--+--+--+--+--+--+--+--+--+",
+                    BORDER_12_WIDE,
                     "| 1|              |                 |",
                     "+  +  +--+--+--+  +  +  +  +  +  +  +",
                     "|     |        |  |                 |",
@@ -87,7 +90,7 @@ public final class PresetMaps {
                     "|                 |  |        |     |",
                     "+  +  +  +  +  +  +  +--+--+--+  +  +",
                     "|                 |              | 2|",
-                    "+--+--+--+--+--+--+--+--+--+--+--+--+"
+                    BORDER_12_WIDE
             ),
             // 13 x 9, a dense maze crossed by two long corridors
             "crossroads", List.of(
@@ -120,11 +123,17 @@ public final class PresetMaps {
         return MAP_IDS;
     }
 
+    /**
+     * The text of a preset map.
+     *
+     * @param mapId one of {@link #getMapIds()}
+     * @return the map, one string per line, in the {@link MazeLayout} text format
+     * @throws IllegalArgumentException if mapId is null or not a preset map
+     */
     public static List<String> getLayout(String mapId) {
-        List<String> layout = mapId == null ? null : LAYOUTS.get(mapId);
-        if (layout == null) {
+        if (mapId == null || !LAYOUTS.containsKey(mapId)) {
             throw new IllegalArgumentException("Unknown preset map: " + mapId);
         }
-        return layout;
+        return LAYOUTS.get(mapId);
     }
 }
