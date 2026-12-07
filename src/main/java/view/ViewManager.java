@@ -1,11 +1,12 @@
 package view;
 
-import interface_adapter.ViewManagerModel;
-
-import javax.swing.JPanel;
 import java.awt.CardLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+
+import javax.swing.JPanel;
+
+import interface_adapter.ViewManagerModel;
 
 /**
  * Switches the visible screen whenever the ViewManagerModel's state changes.
