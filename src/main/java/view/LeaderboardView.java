@@ -1,8 +1,11 @@
 package view;
 
-import interface_adapter.view_leaderboard.LeaderboardState;
-import interface_adapter.view_leaderboard.LeaderboardViewModel;
-import interface_adapter.view_leaderboard.ViewLeaderboardController;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.util.concurrent.ExecutionException;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -14,12 +17,10 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Font;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
-import java.util.concurrent.ExecutionException;
+
+import interface_adapter.view_leaderboard.LeaderboardState;
+import interface_adapter.view_leaderboard.LeaderboardViewModel;
+import interface_adapter.view_leaderboard.ViewLeaderboardController;
 
 /**
  * The leaderboard screen: every account ranked by wins.
@@ -30,6 +31,11 @@ public class LeaderboardView extends JPanel implements PropertyChangeListener {
     private static final String[] COLUMNS = {"Rank", "Player", "Wins", "Losses"};
     private static final Color ERROR_COLOR = new Color(180, 30, 30);
     private static final Color INFO_COLOR = Color.GRAY;
+    private static final int GAP = 12;
+    private static final int BORDER_TOP_BOTTOM = 30;
+    private static final int BORDER_SIDES = 60;
+    private static final float TITLE_FONT_SIZE = 28f;
+    private static final int ROW_HEIGHT = 24;
 
     private final DefaultTableModel tableModel = new DefaultTableModel(COLUMNS, 0) {
         @Override
@@ -46,15 +52,16 @@ public class LeaderboardView extends JPanel implements PropertyChangeListener {
     public LeaderboardView(LeaderboardViewModel viewModel) {
         viewModel.addPropertyChangeListener(this);
 
-        setLayout(new BorderLayout(0, 12));
-        setBorder(BorderFactory.createEmptyBorder(30, 60, 30, 60));
+        setLayout(new BorderLayout(0, GAP));
+        setBorder(BorderFactory.createEmptyBorder(BORDER_TOP_BOTTOM, BORDER_SIDES, BORDER_TOP_BOTTOM,
+                BORDER_SIDES));
 
         final JLabel title = new JLabel("Leaderboard", SwingConstants.CENTER);
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 28f));
+        title.setFont(title.getFont().deriveFont(Font.BOLD, TITLE_FONT_SIZE));
         add(title, BorderLayout.NORTH);
 
         final JTable table = new JTable(tableModel);
-        table.setRowHeight(24);
+        table.setRowHeight(ROW_HEIGHT);
         table.getTableHeader().setReorderingAllowed(false);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
@@ -66,8 +73,8 @@ public class LeaderboardView extends JPanel implements PropertyChangeListener {
         bottom.add(buttons, BorderLayout.SOUTH);
         add(bottom, BorderLayout.SOUTH);
 
-        refreshButton.addActionListener(e -> load());
-        backButton.addActionListener(e -> backAction.run());
+        refreshButton.addActionListener(event -> load());
+        backButton.addActionListener(event -> backAction.run());
     }
 
     public void setController(ViewLeaderboardController controller) {
@@ -80,29 +87,28 @@ public class LeaderboardView extends JPanel implements PropertyChangeListener {
 
     /** Loads the leaderboard in the background; the table updates when the presenter fires. */
     public void load() {
-        if (controller == null) {
-            return;
-        }
-        refreshButton.setEnabled(false);
-        showMessage("Loading...", INFO_COLOR);
-        new SwingWorker<Void, Void>() {
-            @Override
-            protected Void doInBackground() {
-                controller.execute();
-                return null;
-            }
+        if (controller != null) {
+            refreshButton.setEnabled(false);
+            showMessage("Loading...", INFO_COLOR);
+            new SwingWorker<Void, Void>() {
+                @Override
+                protected Void doInBackground() {
+                    controller.execute();
+                    return null;
+                }
 
-            @Override
-            protected void done() {
-                refreshButton.setEnabled(true);
-                try {
-                    get();
+                @Override
+                protected void done() {
+                    refreshButton.setEnabled(true);
+                    try {
+                        get();
+                    }
+                    catch (InterruptedException | ExecutionException ex) {
+                        showMessage("Could not load the leaderboard: " + ex.getCause(), ERROR_COLOR);
+                    }
                 }
-                catch (InterruptedException | ExecutionException ex) {
-                    showMessage("Could not load the leaderboard: " + ex.getCause(), ERROR_COLOR);
-                }
-            }
-        }.execute();
+            }.execute();
+        }
     }
 
     @Override

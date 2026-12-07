@@ -118,6 +118,7 @@ public class Match {
      * Sets how many round wins end the match (1 for BO1, 2 for BO3, 3 for BO5). Set by Start Match (UC2).
      *
      * @param winsToWin round wins needed, at least 1
+     * @throws IllegalArgumentException if winsToWin is less than 1
      */
     public void setWinsToWin(int winsToWin) {
         if (winsToWin < 1) {
@@ -130,6 +131,7 @@ public class Match {
      * Ends the current round and gives the surviving player a point. A draw gives no point.
      *
      * @param winner {@link #PLAYER_1}, {@link #PLAYER_2} or {@link #DRAW}
+     * @throws IllegalArgumentException if winner is none of these
      */
     public void endRound(int winner) {
         if (winner == PLAYER_1) {
@@ -144,7 +146,11 @@ public class Match {
         roundOver = true;
     }
 
-    /** True once either player has {@link #getWinsToWin()} round wins. */
+    /**
+     * Whether the match is over.
+     *
+     * @return true once either player has {@link #getWinsToWin()} round wins
+     */
     public boolean isMatchOver() {
         return getMatchWinner() != NO_WINNER;
     }
@@ -155,27 +161,34 @@ public class Match {
      * @return {@link #PLAYER_1}, {@link #PLAYER_2}, or {@link #NO_WINNER} while the match is still going
      */
     public int getMatchWinner() {
+        int matchWinner = NO_WINNER;
         if (score1 >= winsToWin) {
-            return PLAYER_1;
+            matchWinner = PLAYER_1;
         }
-        if (score2 >= winsToWin) {
-            return PLAYER_2;
+        else if (score2 >= winsToWin) {
+            matchWinner = PLAYER_2;
         }
-        return NO_WINNER;
+        return matchWinner;
     }
 
     /**
      * The player on one side of the match.
      *
      * @param side {@link #PLAYER_1} or {@link #PLAYER_2}
+     * @return that side's player
+     * @throws IllegalArgumentException if side is neither
      */
     public Player getPlayer(int side) {
+        final Player player;
         if (side == PLAYER_1) {
-            return player1;
+            player = player1;
         }
-        if (side == PLAYER_2) {
-            return player2;
+        else if (side == PLAYER_2) {
+            player = player2;
         }
-        throw new IllegalArgumentException("unknown side " + side);
+        else {
+            throw new IllegalArgumentException("unknown side " + side);
+        }
+        return player;
     }
 }

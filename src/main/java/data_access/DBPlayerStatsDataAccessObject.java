@@ -1,21 +1,22 @@
 package data_access;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import entity.Player;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import org.json.JSONException;
-import org.json.JSONObject;
 import use_case.DataAccessException;
 import use_case.end_round.EndRoundStatsDataAccessInterface;
 import use_case.view_leaderboard.ViewLeaderboardDataAccessInterface;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Saves and loads every player's win/loss record through the CSC207 account API
@@ -39,12 +40,14 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
     private static final String PLAYERS = "players";
     private static final String WINS = "wins";
     private static final String LOSSES = "losses";
+    private static final int CONNECT_TIMEOUT_SECONDS = 3;
+    private static final int READ_WRITE_TIMEOUT_SECONDS = 5;
 
     /** Short timeouts, so an unreachable server is reported within seconds (OkHttp waits 10 s by default). */
     private final OkHttpClient client = new OkHttpClient.Builder()
-            .connectTimeout(3, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
-            .writeTimeout(5, TimeUnit.SECONDS)
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(READ_WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(READ_WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build();
     private final String apiUrl;
     private final String account;
@@ -55,6 +58,8 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
     }
 
     /**
+     * Creates a data access object for the given account API and shared account.
+     *
      * @param apiUrl   base URL of the account API
      * @param account  the shared account that holds every record
      * @param password that account's password
@@ -73,10 +78,22 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
     public synchronized void recordResult(String username, boolean won) throws DataAccessException {
         try {
             final JSONObject players = loadPlayers();
-            final JSONObject record = players.optJSONObject(username);
+            final JSONObject oldRecord = players.optJSONObject(username);
+            int wins = 0;
+            int losses = 0;
+            if (oldRecord != null) {
+                wins = oldRecord.optInt(WINS);
+                losses = oldRecord.optInt(LOSSES);
+            }
+            if (won) {
+                wins++;
+            }
+            else {
+                losses++;
+            }
             final JSONObject updated = new JSONObject();
-            updated.put(WINS, (record == null ? 0 : record.optInt(WINS)) + (won ? 1 : 0));
-            updated.put(LOSSES, (record == null ? 0 : record.optInt(LOSSES)) + (won ? 0 : 1));
+            updated.put(WINS, wins);
+            updated.put(LOSSES, losses);
             players.put(username, updated);
             savePlayers(players);
         }
@@ -91,8 +108,9 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
             final JSONObject players = loadPlayers();
             final List<Player> result = new ArrayList<>();
             for (String username : players.keySet()) {
-                final JSONObject record = players.getJSONObject(username);
-                result.add(new Player(username, false, record.optInt(WINS), record.optInt(LOSSES)));
+                final JSONObject playerRecord = players.getJSONObject(username);
+                result.add(new Player(username, false, playerRecord.optInt(WINS),
+                        playerRecord.optInt(LOSSES)));
             }
             return result;
         }
@@ -101,25 +119,32 @@ public class DBPlayerStatsDataAccessObject implements EndRoundStatsDataAccessInt
         }
     }
 
-    /** Reads the "players" object from the leaderboard account, creating the account if needed. */
+    /**
+     * Reads the "players" object from the leaderboard account, creating the account if needed.
+     *
+     * @return the "players" object (empty when nothing has been saved yet)
+     * @throws DataAccessException if the account server cannot be reached or replies with an error
+     */
     private JSONObject loadPlayers() throws DataAccessException {
         final Request request = new Request.Builder()
                 .url(apiUrl + "/user?username=" + account)
                 .build();
         final JSONObject body = call(request);
         final int status = body.getInt(STATUS_CODE);
+        JSONObject players = new JSONObject();
         if (status == NOT_FOUND_CODE) {
             createAccount();
-            return new JSONObject();
         }
-        if (status != SUCCESS_CODE) {
+        else if (status != SUCCESS_CODE) {
             throw new DataAccessException(body.optString(MESSAGE, "status " + status));
         }
-        final JSONObject info = body.getJSONObject("user").optJSONObject("info");
-        if (info == null || info.optJSONObject(PLAYERS) == null) {
-            return new JSONObject();
+        else {
+            final JSONObject info = body.getJSONObject("user").optJSONObject("info");
+            if (info != null && info.optJSONObject(PLAYERS) != null) {
+                players = info.getJSONObject(PLAYERS);
+            }
         }
-        return info.getJSONObject(PLAYERS);
+        return players;
     }
 
     private void savePlayers(JSONObject players) throws DataAccessException {

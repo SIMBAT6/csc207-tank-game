@@ -12,6 +12,9 @@ public class ViewLeaderboardController {
         this.interactor = interactor;
     }
 
+    /**
+     * Loads the leaderboard.
+     */
     public void execute() {
         interactor.execute();
     }

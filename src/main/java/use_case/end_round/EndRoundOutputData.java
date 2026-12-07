@@ -12,6 +12,8 @@ public class EndRoundOutputData {
     private final String matchWinnerName;
 
     /**
+     * Creates the result of one round.
+     *
      * @param roundWinner     {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW}
      * @param roundWinnerName the round winner's username, or null on a draw
      * @param score1          player 1's round wins so far

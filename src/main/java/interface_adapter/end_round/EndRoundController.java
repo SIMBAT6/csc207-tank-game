@@ -14,6 +14,8 @@ public class EndRoundController {
     }
 
     /**
+     * Ends the round with the given winner.
+     *
      * @param winner {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW}
      */
     public void execute(int winner) {

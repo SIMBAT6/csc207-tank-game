@@ -1,11 +1,11 @@
 package use_case.view_leaderboard;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import entity.Leaderboard;
 import entity.Player;
 import use_case.DataAccessException;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Loads every account's record, ranks them, and hands the ranking to the presenter.
@@ -22,15 +22,16 @@ public class ViewLeaderboardInteractor implements ViewLeaderboardInputBoundary {
 
     @Override
     public void execute() {
-        final List<Player> players;
         try {
-            players = dataAccess.getAllPlayers();
+            final List<Player> players = dataAccess.getAllPlayers();
+            presenter.prepareSuccessView(rank(players));
         }
         catch (DataAccessException ex) {
             presenter.prepareFailView("Could not load the leaderboard: " + ex.getMessage());
-            return;
         }
+    }
 
+    private static ViewLeaderboardOutputData rank(List<Player> players) {
         final List<ViewLeaderboardOutputData.Row> rows = new ArrayList<>();
         int rank = 1;
         for (Player player : new Leaderboard(players).getRanking()) {
@@ -38,6 +39,6 @@ public class ViewLeaderboardInteractor implements ViewLeaderboardInputBoundary {
                     rank, player.getUsername(), player.getWins(), player.getLosses()));
             rank++;
         }
-        presenter.prepareSuccessView(new ViewLeaderboardOutputData(rows));
+        return new ViewLeaderboardOutputData(rows);
     }
 }

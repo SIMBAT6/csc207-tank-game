@@ -7,6 +7,8 @@ public class EndRoundInputData {
     private final int winner;
 
     /**
+     * Creates the input for one finished round.
+     *
      * @param winner {@code Match.PLAYER_1}, {@code Match.PLAYER_2} or {@code Match.DRAW}
      */
     public EndRoundInputData(int winner) {

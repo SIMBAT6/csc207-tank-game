@@ -26,7 +26,11 @@ public class EndRoundState {
         this.score2 = score2;
     }
 
-    /** The big message in the middle of the screen, or null when there is none. */
+    /**
+     * The big message in the middle of the screen.
+     *
+     * @return the banner, or null when there is none
+     */
     public String getBanner() {
         return banner;
     }
@@ -35,7 +39,11 @@ public class EndRoundState {
         this.banner = banner;
     }
 
-    /** A warning under the banner (e.g. results not saved), or null. */
+    /**
+     * A warning under the score bar (e.g. results not saved).
+     *
+     * @return the warning, or null
+     */
     public String getWarning() {
         return warning;
     }
