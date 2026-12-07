@@ -1,14 +1,15 @@
 package use_case.start_match;
 
+import java.util.List;
+import java.util.Random;
+
 import entity.Match;
 import entity.Maze;
 import entity.Player;
 import entity.Tank;
 import use_case.session.CurrentPlayerDataAccessInterface;
 
-import java.util.List;
-import java.util.Random;
-
+/** Build a match from the selected map, match format and custom rules. */
 public final class StartMatchInteractor implements StartMatchInputBoundary {
     private final CurrentPlayerDataAccessInterface currentPlayers;
     private final StartMatchSettingsDataAccessInterface settings;
@@ -32,32 +33,27 @@ public final class StartMatchInteractor implements StartMatchInputBoundary {
 
     @Override
     public void execute(StartMatchInputData inputData) {
-        if (inputData.getMatchFormat() == null) {
+        final MatchFormat format = inputData.getMatchFormat();
+        final String mapId = inputData.getMapId();
+        if (format == null) {
             presenter.presentError("Choose a match format.");
-            return;
         }
-
-        String mapId = inputData.getMapId();
-        List<String> layout;
-
-        if (PresetMaps.RANDOM.equals(mapId)) {
-            layout = RandomMaze.generate(random);
-        } else if (mapId != null && PresetMaps.getMapIds().contains(mapId)) {
-            layout = PresetMaps.getLayout(mapId);
-        } else {
+        else if (PresetMaps.RANDOM.equals(mapId)) {
+            presenter.presentSuccess(createMatch(RandomMaze.generate(random), format));
+        }
+        else if (mapId != null && PresetMaps.getMapIds().contains(mapId)) {
+            presenter.presentSuccess(createMatch(PresetMaps.getLayout(mapId), format));
+        }
+        else {
             presenter.presentError("Choose a map.");
-            return;
         }
-
-        Match match = createMatch(layout, inputData.getMatchFormat());
-        presenter.presentSuccess(match);
     }
 
     private Match createMatch(List<String> lines, MatchFormat format) {
-        MazeLayout layout = MazeLayout.parse(lines);
-        Maze maze = layout.toMaze();
-        double[] spawn1 = layout.centreOf(layout.getSpawn1());
-        double[] spawn2 = layout.centreOf(layout.getSpawn2());
+        final MazeLayout layout = MazeLayout.parse(lines);
+        final Maze maze = layout.toMaze();
+        final double[] spawn1 = layout.centreOf(layout.getSpawn1());
+        final double[] spawn2 = layout.centreOf(layout.getSpawn2());
         double[][] spawns = {{spawn1[0], spawn1[1], 0}, {spawn2[0], spawn2[1], Math.PI}};
         RandomSpawnPlan spawnPlan = null;
         if (settings.getSettings().isRandomSpawns()) {
@@ -65,10 +61,10 @@ public final class StartMatchInteractor implements StartMatchInputBoundary {
             spawnPlan = new RandomSpawnPlan(maze, random);
             spawns = spawnPlan.nextSpawns();
         }
-        Tank tank1 = new Tank(Match.PLAYER_1, spawns[0][0], spawns[0][1], spawns[0][2]);
-        Tank tank2 = new Tank(Match.PLAYER_2, spawns[1][0], spawns[1][1], spawns[1][2]);
+        final Tank tank1 = new Tank(Match.PLAYER_1, spawns[0][0], spawns[0][1], spawns[0][2]);
+        final Tank tank2 = new Tank(Match.PLAYER_2, spawns[1][0], spawns[1][1], spawns[1][2]);
 
-        Match match = new Match(playerForSide(Match.PLAYER_1),
+        final Match match = new Match(playerForSide(Match.PLAYER_1),
                 playerForSide(Match.PLAYER_2), maze, tank1, tank2);
         match.setWinsToWin(format.getWinsToWin());
         match.setSpawnPlan(spawnPlan);

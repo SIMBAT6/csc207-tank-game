@@ -1,5 +1,6 @@
 package use_case.start_match;
 
+/** The map and match format selected by players. */
 public final class StartMatchInputData {
     private final String mapId;
     private final MatchFormat matchFormat;
