@@ -1,6 +1,7 @@
 package use_case.collect_power_up;
 
 import entity.Match;
+import entity.NoPowerUp;
 import entity.PowerUp;
 import entity.Tank;
 
@@ -21,7 +22,7 @@ public interface CollectPowerUpDataAccessInterface {
      * Returns the power-up a tank holds.
      *
      * @param tank the tank
-     * @return the power-up this tank holds, or null if it has none
+     * @return the power-up this tank holds, or {@link NoPowerUp#INSTANCE} if it has none (never null)
      */
     PowerUp getActivePowerUp(Tank tank);
 
@@ -29,7 +30,7 @@ public interface CollectPowerUpDataAccessInterface {
      * Remembers which power-up a tank holds.
      *
      * @param tank    the tank
-     * @param powerUp the power-up it now holds, or null to clear it
+     * @param powerUp the power-up it now holds, or {@link NoPowerUp#INSTANCE} to clear it
      */
     void setActivePowerUp(Tank tank, PowerUp powerUp);
 
