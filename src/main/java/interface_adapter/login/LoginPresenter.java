@@ -1,9 +1,10 @@
 package interface_adapter.login;
 
-import use_case.login.LoginOutputBoundary;
-
 import javax.swing.SwingUtilities;
 
+import use_case.login.LoginOutputBoundary;
+
+/** Publishes login results to the Swing view model. */
 public final class LoginPresenter implements LoginOutputBoundary {
     private final LoginViewModel viewModel;
 
@@ -25,13 +26,14 @@ public final class LoginPresenter implements LoginOutputBoundary {
     }
 
     private void publish(Runnable update) {
-        Runnable publish = () -> {
+        final Runnable publish = () -> {
             update.run();
             viewModel.firePropertyChanged();
         };
         if (SwingUtilities.isEventDispatchThread()) {
             publish.run();
-        } else {
+        }
+        else {
             SwingUtilities.invokeLater(publish);
         }
     }

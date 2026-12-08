@@ -1,12 +1,13 @@
 package data_access;
 
-import entity.Player;
-import use_case.session.CurrentPlayerDataAccessInterface;
-
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import entity.Player;
+import use_case.session.CurrentPlayerDataAccessInterface;
+
+/** Keeps the current player for each side in memory. */
 public final class InMemoryCurrentPlayerDataAccessObject implements CurrentPlayerDataAccessInterface {
     private final Map<Integer, Player> players = new ConcurrentHashMap<>();
 

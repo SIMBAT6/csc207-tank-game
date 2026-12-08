@@ -1,8 +1,10 @@
 package view;
 
-import interface_adapter.login.LoginController;
-import interface_adapter.login.LoginState;
-import interface_adapter.login.LoginViewModel;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.util.Arrays;
+import java.util.concurrent.ExecutionException;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -14,13 +16,19 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.util.Arrays;
-import java.util.concurrent.ExecutionException;
 
+import interface_adapter.login.LoginController;
+import interface_adapter.login.LoginState;
+import interface_adapter.login.LoginViewModel;
+
+/** Displays the two-player login form and its status. */
 public final class LoginView extends JPanel {
+    private static final int FORM_GAP = 20;
+    private static final int MARGIN_VERTICAL = 36;
+    private static final int MARGIN_HORIZONTAL = 20;
+    private static final int LABEL_WIDTH = 76;
+    private static final String BLANK_LABEL = " ";
+
     private final LoginController controller;
     private final JComboBox<String> side = new JComboBox<>(new String[] {"Player 1", "Player 2"});
     private final JTextField username = new JTextField(18);
@@ -29,22 +37,23 @@ public final class LoginView extends JPanel {
     private final JButton signup = new JButton("Sign Up");
     private final JButton guest = new JButton("Continue as Guest");
     private final JButton back = new JButton("Back");
-    private final JLabel status = new JLabel(" ", SwingConstants.CENTER);
-    private final JLabel players = new JLabel(" ", SwingConstants.CENTER);
+    private final JLabel status = new JLabel(BLANK_LABEL, SwingConstants.CENTER);
+    private final JLabel players = new JLabel(BLANK_LABEL, SwingConstants.CENTER);
 
     public LoginView(LoginController controller, LoginViewModel model, Runnable returnToMenu) {
-        super(new BorderLayout(0, 20));
+        super(new BorderLayout(0, FORM_GAP));
         this.controller = controller;
-        setBorder(BorderFactory.createEmptyBorder(36, 20, 36, 20));
+        setBorder(BorderFactory.createEmptyBorder(MARGIN_VERTICAL, MARGIN_HORIZONTAL,
+                MARGIN_VERTICAL, MARGIN_HORIZONTAL));
 
         add(players, BorderLayout.NORTH);
-        JPanel form = new JPanel();
+        final JPanel form = new JPanel();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         form.add(row("Side", side));
         form.add(row("Username", username));
         form.add(row("Password", password));
 
-        JPanel actions = new JPanel(new FlowLayout());
+        final JPanel actions = new JPanel(new FlowLayout());
         actions.add(login);
         actions.add(signup);
         actions.add(guest);
@@ -63,7 +72,7 @@ public final class LoginView extends JPanel {
         back.addActionListener(event -> {
             username.setText("");
             password.setText("");
-            status.setText(" ");
+            status.setText(BLANK_LABEL);
             returnToMenu.run();
         });
         model.addPropertyChangeListener(event -> render(model.getState()));
@@ -71,10 +80,10 @@ public final class LoginView extends JPanel {
     }
 
     private JPanel row(String labelText, javax.swing.JComponent field) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        JLabel label = new JLabel(labelText);
+        final JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        final JLabel label = new JLabel(labelText);
         label.setLabelFor(field);
-        label.setPreferredSize(new Dimension(76, label.getPreferredSize().height));
+        label.setPreferredSize(new Dimension(LABEL_WIDTH, label.getPreferredSize().height));
         row.add(label);
         row.add(field);
         return row;
@@ -86,12 +95,17 @@ public final class LoginView extends JPanel {
     }
 
     private void submit(boolean createAccount) {
-        String enteredName = username.getText();
-        char[] enteredPassword = password.getPassword();
-        int selectedSide = side.getSelectedIndex() + 1;
+        final String enteredName = username.getText();
+        final char[] enteredPassword = password.getPassword();
+        final int selectedSide = side.getSelectedIndex() + 1;
         password.setText("");
         setFormEnabled(false);
-        status.setText(createAccount ? "Creating account…" : "Logging in…");
+        if (createAccount) {
+            status.setText("Creating account...");
+        }
+        else {
+            status.setText("Logging in...");
+        }
 
         new SwingWorker<Void, Void>() {
             @Override
@@ -99,10 +113,12 @@ public final class LoginView extends JPanel {
                 try {
                     if (createAccount) {
                         controller.signUp(enteredName, enteredPassword, selectedSide);
-                    } else {
+                    }
+                    else {
                         controller.login(enteredName, enteredPassword, selectedSide);
                     }
-                } finally {
+                }
+                finally {
                     Arrays.fill(enteredPassword, '\0');
                 }
                 return null;
@@ -110,17 +126,23 @@ public final class LoginView extends JPanel {
 
             @Override
             protected void done() {
-                setFormEnabled(true);
-                try {
-                    get();
-                } catch (InterruptedException error) {
-                    Thread.currentThread().interrupt();
-                    status.setText("The account operation was interrupted.");
-                } catch (ExecutionException error) {
-                    status.setText("The account operation failed.");
-                }
+                completeSubmission(this);
             }
         }.execute();
+    }
+
+    private void completeSubmission(SwingWorker<Void, Void> worker) {
+        setFormEnabled(true);
+        try {
+            worker.get();
+        }
+        catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            status.setText("The account operation was interrupted.");
+        }
+        catch (ExecutionException error) {
+            status.setText("The account operation failed.");
+        }
     }
 
     private void setFormEnabled(boolean enabled) {

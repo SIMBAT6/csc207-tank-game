@@ -4,44 +4,54 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
+/** Derives and verifies salted password hashes. */
 final class PasswordHasher {
     private static final int ITERATIONS = 600_000;
+    private static final int SALT_BYTES = 16;
+    private static final int HASH_BITS = 256;
+    private static final int HASH_BYTES = HASH_BITS / Byte.SIZE;
+
     private final SecureRandom random = new SecureRandom();
 
     String hash(char[] password) {
-        byte[] salt = new byte[16];
+        final byte[] salt = new byte[SALT_BYTES];
         random.nextBytes(salt);
-        Base64.Encoder encoder = Base64.getEncoder();
+        final Base64.Encoder encoder = Base64.getEncoder();
         return encoder.encodeToString(salt) + ":" + encoder.encodeToString(derive(password, salt));
     }
 
     boolean matches(char[] password, String storedHash) {
-        String[] parts = storedHash.split(":", -1);
-        if (parts.length != 2) {
-            return false;
+        final String[] parts = storedHash.split(":", -1);
+        boolean match = false;
+        if (parts.length == 2) {
+            final Base64.Decoder decoder = Base64.getDecoder();
+            try {
+                final byte[] salt = decoder.decode(parts[0]);
+                final byte[] expected = decoder.decode(parts[1]);
+                match = salt.length == SALT_BYTES && expected.length == HASH_BYTES
+                        && MessageDigest.isEqual(expected, derive(password, salt));
+            }
+            catch (IllegalArgumentException invalidEncoding) {
+                // Malformed stored credentials cannot match.
+            }
         }
-        Base64.Decoder decoder = Base64.getDecoder();
-        try {
-            byte[] salt = decoder.decode(parts[0]);
-            byte[] expected = decoder.decode(parts[1]);
-            return salt.length == 16 && expected.length == 32
-                    && MessageDigest.isEqual(expected, derive(password, salt));
-        } catch (IllegalArgumentException invalidEncoding) {
-            return false;
-        }
+        return match;
     }
 
     private byte[] derive(char[] password, byte[] salt) {
-        PBEKeySpec spec = new PBEKeySpec(password, salt, ITERATIONS, 256);
+        final PBEKeySpec spec = new PBEKeySpec(password, salt, ITERATIONS, HASH_BITS);
         try {
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
                     .generateSecret(spec).getEncoded();
-        } catch (GeneralSecurityException unavailable) {
+        }
+        catch (GeneralSecurityException unavailable) {
             throw new IllegalStateException("Password hashing is unavailable", unavailable);
-        } finally {
+        }
+        finally {
             spec.clearPassword();
         }
     }

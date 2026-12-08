@@ -1,5 +1,6 @@
 package use_case.login;
 
+/** Carries the credentials and player side for an account request. */
 public final class LoginInputData {
     private final String username;
     private final char[] password;
@@ -18,7 +19,11 @@ public final class LoginInputData {
         return username;
     }
 
-    /** The caller owns this array and clears it after the use case finishes. */
+    /**
+     * Returns the password array, which the caller clears after the use case finishes.
+     *
+     * @return the caller-owned password array
+     */
     public char[] getPassword() {
         return password;
     }

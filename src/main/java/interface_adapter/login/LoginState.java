@@ -1,5 +1,6 @@
 package interface_adapter.login;
 
+/** Tracks selected player names and the latest login message. */
 public final class LoginState {
     private String player1Name = "Guest 1";
     private String player2Name = "Guest 2";
@@ -20,7 +21,8 @@ public final class LoginState {
     void setPlayerName(int side, String name) {
         if (side == 1) {
             player1Name = name;
-        } else {
+        }
+        else {
             player2Name = name;
         }
     }
