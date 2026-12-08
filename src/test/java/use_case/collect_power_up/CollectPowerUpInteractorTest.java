@@ -5,6 +5,7 @@ import entity.CannonPowerUp;
 import entity.LaserPowerUp;
 import entity.Match;
 import entity.Maze;
+import entity.NoPowerUp;
 import entity.Player;
 import entity.PowerUp;
 import entity.PowerUpFactory;
@@ -23,8 +24,8 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CollectPowerUpInteractorTest {
@@ -49,6 +50,20 @@ class CollectPowerUpInteractorTest {
 
     private void tick(long tick) {
         interactor.execute(new CollectPowerUpInputData(tick));
+    }
+
+    @Test
+    void tanksStartHoldingNoPowerUp() {
+        tick(1);
+        assertSame(NoPowerUp.INSTANCE, gameState.getActivePowerUp(tank1));
+        assertSame(NoPowerUp.INSTANCE, gameState.getActivePowerUp(tank2));
+        assertEquals(List.of("", ""), lastOutput.getActivePowerUps());
+        assertEquals(List.of(0, 0), lastOutput.getRemainingTicks());
+    }
+
+    @Test
+    void storingNullIsRejected() {
+        assertThrows(NullPointerException.class, () -> gameState.setActivePowerUp(tank1, null));
     }
 
     @Test
@@ -121,7 +136,7 @@ class CollectPowerUpInteractorTest {
         tank1.fire();
         tick(2);
 
-        assertNull(gameState.getActivePowerUp(tank1));
+        assertSame(NoPowerUp.INSTANCE, gameState.getActivePowerUp(tank1));
         assertInstanceOf(StandardWeapon.class, tank1.getWeapon());
         assertEquals("", lastOutput.getActivePowerUps().get(0));
     }
@@ -143,7 +158,7 @@ class CollectPowerUpInteractorTest {
             tick(t);
         }
 
-        assertNull(gameState.getActivePowerUp(tank1));
+        assertSame(NoPowerUp.INSTANCE, gameState.getActivePowerUp(tank1));
         assertEquals(Tank.DEFAULT_RADIUS, tank1.getRadius());
     }
 
@@ -192,8 +207,8 @@ class CollectPowerUpInteractorTest {
 
         assertInstanceOf(StandardWeapon.class, tank1.getWeapon(), "back to the normal weapon");
         assertEquals(Tank.DEFAULT_RADIUS, tank2.getRadius(), "back to normal size");
-        assertNull(gameState.getActivePowerUp(tank1));
-        assertNull(gameState.getActivePowerUp(tank2));
+        assertSame(NoPowerUp.INSTANCE, gameState.getActivePowerUp(tank1));
+        assertSame(NoPowerUp.INSTANCE, gameState.getActivePowerUp(tank2));
         assertTrue(match.getPowerUps().isEmpty(), "map power-ups are removed");
         assertEquals(List.of("", ""), lastOutput.getActivePowerUps(), "HUD is empty");
         assertTrue(lastOutput.getMapItems().isEmpty());
@@ -217,7 +232,7 @@ class CollectPowerUpInteractorTest {
         match.endRound(Match.PLAYER_2);
         tick(CollectPowerUpInteractor.SPAWN_INTERVAL);
         assertTrue(match.getPowerUps().isEmpty());
-        assertNull(gameState.getActivePowerUp(tank1));
+        assertSame(NoPowerUp.INSTANCE, gameState.getActivePowerUp(tank1));
     }
 
     @Test

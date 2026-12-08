@@ -43,6 +43,15 @@ public abstract class PowerUp {
     public abstract PowerUpType getType();
 
     /**
+     * The name the HUD shows while a tank holds this power-up.
+     *
+     * @return the type's name, e.g. "SHOTGUN"; {@link NoPowerUp} returns ""
+     */
+    public String getName() {
+        return getType().name();
+    }
+
+    /**
      * Gives this power-up's effect to the tank that collected it.
      *
      * @param tank the tank that collected this power-up
